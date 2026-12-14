@@ -1,0 +1,139 @@
+<div class="title1"> <h2> <b>G</b>uidance <b>IN</b> sample size for designing multi<b>G</b>roup <b>E</b>xpe<b>R</b>iments </h2> </div>
+
+<div class="title2"> <h2> Introduction </h2> </div>
+
+<p>
+The GINGER tool computes sample sizes for typical animal experiments with continuous outcome variables. 
+In contrast to existing calculators, it allows to calculate sample sizes assuming that multiple groups
+are compared using a Tukey (all pairwise) or Dunnett (all experimental to control) correction. Since version 2 (GINGER2), power and sample size are computed from closed-form expressions, which replace the pre-simulated tables of version 1. Results are obtained instantaneously for any combination of input parameters. 
+The Design assistant tab computes sample sizes for families of comparisons in factorial experiments. GINGER2 also allows comparisons of treatment effects between strata (e.g. treatment vs. vehicle in several genotypes), animals of both sexes, with sex as a covariate in the analysis, and for experiments performed in up to 3 replication runs (the whole experiment is often repeated to adjust for environmental confounding). Both are accounted for by adjusting the error degrees of freedom of the analysis model and by requiring a balanced allocation. <br>
+The tool has been developed by Lena Jiricka and Georg Heinze at the Institute of Clinical Biometrics, CeMSIIS, Medical University of Vienna.
+                 
+Please report bugs at Github: <br> <a class="github-button" href="https://github.com/georgheinze/GINGER/issues" data-color-scheme="no-preference: dark; light: light; dark: light;" data-size="large" aria-label="Issue georgheinze/GINGER on GitHub">Issue</a>
+</p>
+
+<div class="title2"> <h2> Functionality </h2> </div>
+
+
+<p>The user specifies:
+
+
+                                                        <table class="tg">
+                                                        <thead>
+                                                          <tr>
+                                                            <th class="tg-0pky">Parameter</th>
+                                                            <th class="tg-0pky">Explanation</th>
+                                                          </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                          <tr>
+                                                            <td class="tg-0lax">Type of comparison/correction</td>
+                                                            <td class="tg-0lax">
+                                                                <ul>
+                                                                    <li>All pairwise: Tukey \( \left( \frac{k \cdot (k-1)}{2} \text{ comparisons} \right) \) </li>
+                                                                    <li>All experimental: Dunnett \( \left( k - 1 \text{ comparisons} \right) \) </li>
+                                                                    <li>Bonferroni \( \left( j = 1, \ldots, \frac{k \cdot (k-1)}{2} \text{ comparisons} \right) \) </li>
+                                                                    <li>None</li>
+                                                                </ul> 
+                                                            </td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Number of groups k </td>
+                                                            <td class="tg-0pky">\(k = 2, \ldots, 20\)</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Comparisons of treatment effects between strata (optional)</td>
+                                                            <td class="tg-0pky">\(G = 2, \ldots, 10\) strata, each with a treated and a control group (\(k = 2G\) groups). The comparisons (Tukey, Dunnett, Bonferroni) refer to the treatment effects of the strata, and the difference to detect is the smallest relevant difference between two treatment effects</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Number of outcome variables m</td>
+                                                            <td class="tg-0pky">\(m= 1, \ldots, 5\)</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Sex</td>
+                                                            <td class="tg-0pky">Single sex, or both sexes with sex as additive covariate in the analysis (optionally with a sex-by-group interaction in the analysis model)</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Number of replication runs R</td>
+                                                            <td class="tg-0pky">\(R = 1, 2, 3\) (replication run as additive factor in the analysis)</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Power (in percent)</td>
+                                                            <td class="tg-0pky">Any number between \(1\) and \(99\)</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Difference between means</td>
+                                                            <td class="tg-0pky">Smallest biologically relevant difference between means to detect in pairwise comparison</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Standard deviation</td>
+                                                            <td class="tg-0pky">Within-group standard deviation (residual standard deviation within group, sex and replication run if these are considered)</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Familywise error rate (significance level)</td>
+                                                            <td class="tg-0pky">Any value between \(0.001\) and \(0.2\) (default \(0.05\)); corrected for the number of outcome variables by the Bonferroni method</td>
+                                                          </tr>
+                                                        </tbody>
+                                                        </table>
+
+<br> and the program returns the required sample size per group and the actual power.</p>
+
+
+<div class="title2"> <h2>  Computational aspects </h2> </div>
+<p>
+<b>Analysis model.</b> We consider \(k\) groups with \(n\) animals each and one continuous outcome, analysed by a linear model (ANOVA) with group as factor. Optionally, the model contains sex as an additive covariate (or sex and the sex-by-group interaction) and replication run as an additive factor with \(R\) levels:
+$$ y = \mu_{\text{group}} + \beta \cdot \text{sex} + \gamma_{\text{run}} + \varepsilon, \qquad \varepsilon \sim N(0, \sigma^2). $$
+The animals are assumed to be allocated in a balanced way: every combination of group, sex and run contains the same number of animals. Hence \(n\) must be a multiple of \(u = 2 \cdot R\) if both sexes are considered, and of \(u = R\) otherwise. Under balance, group contrasts are orthogonal to sex and run. The estimated difference between two group means (the least-squares means, averaged over sexes and runs) therefore has variance \(2\sigma^2/n\), exactly as without covariates, where \(\sigma\) is the residual standard deviation within group, sex and run. Including the covariates only reduces the error degrees of freedom to
+$$ \nu = k \cdot n - k - s - (R - 1), $$
+where \(s = 0\) if sex is not considered, \(s = 1\) if sex is an additive covariate, and \(s = k\) if the sex-by-group interaction is also included in the analysis (1 degree of freedom for sex, \(k-1\) for the interaction). The planning assumes no true sex-by-group interaction, so the interaction term only costs degrees of freedom. The resulting sample size suffices to detect group differences averaged over both sexes, not to detect an interaction.<br>
+<br>
+<b>Power.</b> Let \(\psi = \Delta/\sigma\) denote the smallest biologically relevant effect size. For a pairwise comparison of two groups, the test statistic \(T = (\bar y_g - \bar y_h)/(\hat\sigma \sqrt{2/n})\) follows a noncentral \(t\) distribution with \(\nu\) degrees of freedom and noncentrality parameter \(\delta = \psi \sqrt{n/2}\). With critical value \(c\) of the chosen multiplicity correction, the power to detect a difference of size \(\psi\) in a given comparison (equivalently, the probability that its simultaneous confidence interval excludes zero) is
+$$ 1 - \beta = 1 - T_\nu(c \mid \delta) + T_\nu(-c \mid \delta), $$
+where \(T_\nu(\cdot \mid \delta)\) is the cumulative distribution function of the noncentral \(t\) distribution. With \(\alpha^* = \alpha/m\) (Bonferroni correction for \(m\) outcome variables), the critical values are:
+</p>
+<ul>
+  <li><p>None: \(c = t_\nu(1 - \alpha^*/2)\), the \((1 - \alpha^*/2)\)-quantile of the \(t\) distribution with \(\nu\) degrees of freedom</p></li>
+  <li><p>Bonferroni with \(j\) comparisons: \(c = t_\nu(1 - \alpha^*/(2j))\)</p></li>
+  <li><p>Tukey: \(c = q_{k,\nu}(1-\alpha^*)/\sqrt{2}\), where \(q_{k,\nu}\) is the quantile of the studentized range distribution for \(k\) means and \(\nu\) degrees of freedom</p></li>
+  <li><p>Dunnett: \(c\) solves \(P(\max_{i=1,\ldots,k-1} |T_i| \le c) = 1 - \alpha^*\), where \(T_1, \ldots, T_{k-1}\) follow a multivariate \(t\) distribution with \(\nu\) degrees of freedom and common correlation \(1/2\) (equal group sizes). This probability is evaluated as
+  $$ P\left(\max_i |T_i| \le c\right) = \int_0^\infty \int_{-\infty}^{\infty} \varphi(z) \left[\Phi(z + c v \sqrt{2}) - \Phi(z - c v \sqrt{2})\right]^{k-1} dz \; f_\nu(v)\, dv, $$
+  where \(\varphi\) and \(\Phi\) are the standard normal density and distribution function and \(f_\nu\) is the density of \(\hat\sigma/\sigma = \sqrt{\chi^2_\nu/\nu}\). The inner integral uses Gauss-Hermite quadrature, the outer integral adaptive quadrature.</p></li>
+</ul>
+<p>
+<b>Comparisons of treatment effects between strata.</b> Optionally, the \(k = 2G\) groups consist of \(G\) strata (e.g. genotypes), each with a treated group and a control group (e.g. treatment and vehicle). The treatment effect of stratum \(g\) is \(d_g = \bar y_{g,\text{treated}} - \bar y_{g,\text{control}}\). A comparison of two treatment effects, \(d_g - d_h\), is a contrast of four group means with coefficients \(\pm 1\) (a "difference of differences"). Its variance is \(4\sigma^2/n\), twice the variance of a pairwise group comparison, and hence
+$$ \delta = \psi \sqrt{n/4}, $$
+where \(\psi\) is now the smallest biologically relevant difference between two treatment effects divided by \(\sigma\). The treatment effects \(d_1, \ldots, d_G\) are independent with common variance \(2\sigma^2/n\). Comparisons among them therefore have the same structure as comparisons of \(G\) group means, and the critical values above apply with \(G\) in place of \(k\): Tukey for all \(G(G-1)/2\) pairwise comparisons of treatment effects, \(c = q_{G,\nu}(1-\alpha^*)/\sqrt{2}\); Dunnett for the \(G-1\) comparisons of the treatment effects with that of a reference stratum; Bonferroni for \(j \le G(G-1)/2\) selected comparisons. The degrees of freedom \(\nu\) are those of the model with all \(k = 2G\) groups, so the adjustments for sex and replication runs apply unchanged. For \(G = 2\), the single comparison is the treatment-by-stratum interaction of a \(2 \times 2\) factorial design.<br>
+<br>
+<b>Sample size.</b> The app first searches for the smallest \(n \ge 3\) with power at least \(1 - \beta\); power increases with \(n\) because both \(\nu\) and \(\delta\) increase. This \(n\) is then rounded up to the next multiple of \(u\) to allow a balanced allocation, and the actual power is reported for the rounded sample size. The app also reports the sample size that would suffice without the balancing constraint and the error degrees of freedom \(\nu\) of the planned analysis. Sample sizes up to 1000 per group are covered.<br>
+<br>
+<b>Relation to GINGER 1.</b> Version 1 used pre-simulated quantiles of simultaneous confidence limits for the Tukey and Dunnett corrections, which were interpolated between simulated sample sizes. GINGER2 replaces these tables by the closed-form expressions above, which allows any combination of input parameters and the adjustment of the degrees of freedom for covariates. Without covariates, the power computed by GINGER2 agrees with the simulated tables of version 1 up to simulation error (mean absolute difference below 0.2 percentage points), and all examples give the same sample sizes as in version 1. For the Bonferroni correction and for no correction, power is now computed two-sided, i.e. including the (negligible) probability of rejecting in the wrong direction.<br>
+<br>
+<b>Assumptions and remarks.</b>
+</p>
+<ul>
+  <li><p>The standard deviation to be specified is the residual standard deviation within group, sex and replication run. A standard deviation estimated from previous single-sex, single-run experiments is appropriate. A standard deviation computed from mixed-sex data that ignores sex would overestimate it if the sexes differ in mean.</p></li>
+  <li><p>Conversely, if both sexes or several runs are used but the analysis does not adjust for them, sex and run effects inflate the residual standard deviation and the power is lower than planned. The analysis should therefore include the covariates as specified in the app.</p></li>
+  <li><p>Replication run is assumed to act additively, i.e. the group differences are the same in all runs. If group differences vary randomly between runs, the variance of group contrasts increases beyond \(2\sigma^2/n\), which is not covered by the degrees-of-freedom adjustment.</p></li>
+  <li><p>Sex is assumed to act additively at the planning stage. Including the sex-by-group interaction in the analysis is supported and costs \(k-1\) additional degrees of freedom. Powering the interaction test itself would require considerably larger sample sizes.</p></li>
+</ul>
+
+
+<div class="title2"> <h2>  Design assistant </h2> </div>
+<p>
+The Design assistant tab computes sample sizes for a family of comparisons in a factorial experiment.
+</p>
+<ul>
+  <li><p><b>Groups and analysis model.</b> The groups are the combinations (cells) of the levels of up to 4 factors: all combinations (full factorial) or a selection (incomplete design), with at most 40 groups. The analysis model is the cell-means model, i.e. one mean per group, which includes all interactions. Sex and replication runs are handled as in the Compute tab, with the \(C\) groups in place of \(k\): \(\nu = C n - C - s - (R - 1)\).</p></li>
+  <li><p><b>Comparisons.</b> Every comparison is a contrast \(c\) of the group means. Comparisons of the levels of a factor are made either within each level of selected other factors (conditional) or averaged over them (marginal; the coefficients are then \(\pm 1/a\), where \(a\) is the number of groups averaged). A marginal comparison is only formed if all groups it averages over are part of the design. Comparisons of the effect of a factor between the levels of another factor are differences of differences (interaction contrasts). In addition, two single groups can be compared. Each contrast \(\ell\) has its own smallest relevant difference \(\Delta_\ell\), and its estimate has variance \(\sigma^2 \sum_i c_{\ell i}^2 / n\), so that \(\delta_\ell = (\Delta_\ell/\sigma)\sqrt{n / \sum_i c_{\ell i}^2}\). Duplicated comparisons are kept once, with the smaller relevant difference.</p></li>
+  <li><p><b>One family.</b> All comparisons form one family. With the maximum-t method, the critical value \(c\) is the \((1-\alpha^*)\)-quantile of \(\max_\ell |T_\ell|\), where \((T_1, \ldots, T_L)\) follows a multivariate \(t\) distribution with \(\nu\) degrees of freedom and correlation matrix \(D^{-1/2} C C^\top D^{-1/2}\) (\(C\) the matrix of contrast coefficients, \(D\) its diagonal) (Hothorn, Bretz and Westfall, 2008). It is computed with the mvtnorm R package (absolute error \(10^{-4}\) for the probability, i.e. about \(10^{-3}\) for the critical value; \(10^{-3}\) for the probability during the search for \(n\)). If the family has the structure of Tukey's or Dunnett's comparisons (of groups or of treatment effects), the closed-form critical values of the Compute tab are used. Alternatively, the Bonferroni method uses \(c = t_\nu(1 - \alpha^*/(2L))\). Without correction (‘None’), each comparison is tested at level \(\alpha^*\), \(c = t_\nu(1 - \alpha^*/2)\), and the familywise error rate is not controlled.</p></li>
+  <li><p><b>Sample size.</b> The sample size per group is the smallest \(n\) for which every comparison reaches the desired power, rounded up for a balanced allocation of sex and runs. The app reports the comparison with the lowest power, which determines the sample size.</p></li>
+  <li><p><b>Statement.</b> The generated statement describes the family of comparisons and the analysis model in terms of the factors of the design, e.g. a linear model including Treatment, Genotype and the Treatment-by-Genotype interaction, together with sex and replication runs if these are considered.</p></li>
+  <li><p><b>Analysis notebook.</b> After the calculation, a Quarto notebook (.qmd) and a data template (CSV) can be downloaded. The data file has one row per measured outcome value, with one column per factor, the outcome, and the columns sex and run if these are considered. The notebook checks the data, fits the planned model (cell-means model with sum-to-zero coded sex and run, so that the group coefficients are the group means averaged over sexes and runs), tests the pre-specified contrasts with the planned correction using the multcomp R package (single-step maximum-t, Bonferroni or no adjustment; adjusted p-values and simultaneous confidence intervals), and shows the data as boxplots with brackets and asterisks for significant comparisons of two single groups, and all comparisons with their confidence intervals in a second figure. If the data file is not found, the notebook uses simulated example data with the planned sample size, and says so. Rendering the notebook requires Quarto and the R packages multcomp, ggplot2 and knitr.</p></li>
+  <li><p><b>Transfer to the Compute tab.</b> If all comparisons have the same relevant difference and the family corresponds to a setting of the Compute tab (Tukey, Dunnett or Bonferroni for groups or for treatment effects between strata, or a single comparison), the settings can be transferred there. For these families, both tabs give the same sample size.</p></li>
+  <li><p><b>Validation.</b> For families with Tukey or Dunnett structure, the assistant reproduces the sample sizes of the Compute tab. For Example 8, a Monte Carlo simulation with 400,000 samples gave a familywise error rate of 0.0502 under the global null hypothesis, and the simulated power of the comparisons agreed with the computed power within simulation error.</p></li>
+</ul>
+
+<div class="title2"> <h2>  Shiny application </h2> </div>
+
+<p> The shiny application serves as an interface to these computations. </p>
+

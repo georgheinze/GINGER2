@@ -1,0 +1,58 @@
+
+                                                        <table class="tg">
+                                                        <thead>
+                                                          <tr>
+                                                            <th class="tg-0pky">Parameter</th>
+                                                            <th class="tg-0pky">Explanation</th>
+                                                          </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                          <tr>
+                                                            <td class="tg-0lax">Type of comparison/correction</td>
+                                                            <td class="tg-0lax">
+                                                                <ul>
+                                                                    <li>All pairwise: Tukey \( \left( \frac{k \cdot (k-1)}{2} \text{ comparisons} \right) \) </li>
+                                                                    <li>All experimental: Dunnett \( \left( k - 1 \text{ comparisons} \right) \) </li>
+                                                                    <li>Bonferroni \( \left( j = 1, \ldots, \frac{k \cdot (k-1)}{2} \text{ comparisons} \right) \) </li>
+                                                                    <li>None</li>
+                                                                </ul> 
+                                                            </td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Number of groups k </td>
+                                                            <td class="tg-0pky">\(k = 2, \ldots, 20\)</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Comparisons of treatment effects between strata (optional)</td>
+                                                            <td class="tg-0pky">\(G = 2, \ldots, 10\) strata, each with a treated and a control group (\(k = 2G\) groups). The comparisons (Tukey, Dunnett, Bonferroni) refer to the treatment effects of the strata, and the difference to detect is the smallest relevant difference between two treatment effects</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Number of outcome variables m</td>
+                                                            <td class="tg-0pky">\(m= 1, \ldots, 5\)</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Sex</td>
+                                                            <td class="tg-0pky">Single sex, or both sexes with sex as additive covariate in the analysis (optionally with a sex-by-group interaction in the analysis model)</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Number of replication runs R</td>
+                                                            <td class="tg-0pky">\(R = 1, 2, 3\) (replication run as additive factor in the analysis)</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Power (in percent)</td>
+                                                            <td class="tg-0pky">Any number between \(1\) and \(99\)</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Difference between means</td>
+                                                            <td class="tg-0pky">Smallest biologically relevant difference between means to detect in pairwise comparison</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Standard deviation</td>
+                                                            <td class="tg-0pky">Within-group standard deviation (residual standard deviation within group, sex and replication run if these are considered)</td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td class="tg-0pky">Familywise error rate (significance level)</td>
+                                                            <td class="tg-0pky">Any value between \(0.001\) and \(0.2\) (default \(0.05\)); corrected for the number of outcome variables by the Bonferroni method</td>
+                                                          </tr>
+                                                        </tbody>
+                                                        </table>
