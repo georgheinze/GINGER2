@@ -6,7 +6,7 @@ server: shinyapps.io
 hostUrl: https://api.shinyapps.io/v1
 appId: 18642028
 appGuid:
-bundleId: 12946288
+bundleId: 12955498
 url: https://clinicalbiometrics.shinyapps.io/GINGER2/
 version: 1
 asMultiple: FALSE
