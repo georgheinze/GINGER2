@@ -5,8 +5,8 @@ bootstrapPage(includeCSS("www/style.css"),
                             <script type="text/javascript" src="nav.js"></script>
                            ')
                 ),
-                tags$head(HTML('<title> GINGER </title>')),
-    navbarPage(title = "GINGER", 
+                tags$head(HTML('<title> GINGER2 </title>')),
+    navbarPage(title = "GINGER2", 
                position = "fixed-top",
                id = "navbar",
                home,

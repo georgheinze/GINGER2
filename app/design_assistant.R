@@ -121,7 +121,7 @@ design_statement <- function(res, fam, questions, factors, present, sl, m, power
          ". The smallest biologically relevant difference", if (length(used) > 1) "s are " else " is ",
          and_join(deltas), ". The comparison", if (L > 1) "s are: " else " is: ", cmp, ".",
          design_model_text(factors, present, res),
-         " The GINGER tool of the Institute of Clinical Biometrics at the Medical University of Vienna, available at https://clinicalbiometrics.shinyapps.io/GINGER/, was used for sample size calculations.")
+         " The GINGER2 tool of the Institute of Clinical Biometrics at the Medical University of Vienna, available at https://clinicalbiometrics.shinyapps.io/GINGER2/, was used for sample size calculations.")
 }
 
 ## ---------------------------------------------------------------------------

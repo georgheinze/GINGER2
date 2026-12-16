@@ -17,7 +17,7 @@ effects_statement <- function(out, sl, m, power, diff, std, name, unit){
          " between the treatment effects (mean difference between the treated and the control group) of two strata in the primary outcome variable ",
          name, " if the within-group standard deviation is ", std, " ", unit, ", corresponding to an effect size of ",
          abs(round(diff/std, 3)), ".", covariate_text(out),
-         " The GINGER tool of the Institute of Clinical Biometrics at the Medical University of Vienna, available at https://clinicalbiometrics.shinyapps.io/GINGER/, was used for sample size calculations.")
+         " The GINGER2 tool of the Institute of Clinical Biometrics at the Medical University of Vienna, available at https://clinicalbiometrics.shinyapps.io/GINGER2/, was used for sample size calculations.")
 }
 
 ## sentence describing the covariate model in the generated statement
