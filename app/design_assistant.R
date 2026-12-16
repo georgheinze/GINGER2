@@ -22,7 +22,6 @@ parse_factors <- function(names_in, levels_in) {
   list(factors = setNames(lv, nm), error = NULL)
 }
 
-and_join <- function(x) if (length(x) <= 1) paste(x) else paste0(paste(x[-length(x)], collapse = ", "), " and ", x[length(x)])
 
 ## description of a question (for tables and the statement)
 question_description <- function(q) {
@@ -41,88 +40,7 @@ question_description <- function(q) {
     cells = paste0("the comparison of ", q$cell_i, " with ", q$cell_j))
 }
 
-## contrasts of a stored question for the current design
-question_contrasts <- function(q, factors, present) {
-  cl <- cell_labels(design_cells(factors))
-  need <- c(q$f, q$h, q$within)
-  if (!all(need %in% names(factors))) stop("factor no longer in the design")
-  res <- switch(q$type,
-    levels = contrasts_levels(factors, present, q$f, q$pairs, q$ref, q$within),
-    interaction = contrasts_interaction(factors, present, q$f, q$ref_f, q$h, q$pairs, q$ref_h, q$within),
-    cells = {
-      i <- match(q$cell_i, cl); j <- match(q$cell_j, cl)
-      if (is.na(i) || is.na(j)) stop("group no longer in the design")
-      contrasts_cells(factors, present, i, j)
-    })
-  res$delta <- q$delta
-  res
-}
 
-design_description <- function(factors, present) {
-  dims <- paste(lengths(factors), collapse = " x ")
-  lv <- paste(paste0(names(factors), ": ", vapply(factors, paste, "", collapse = ", ")), collapse = "; ")
-  if (length(factors) == 1)
-    return(paste0("one-factor design with ", length(factors[[1]]), " groups (", lv, ")"))
-  paste0(if (all(present)) "" else "incomplete ", dims, " factorial design",
-         if (all(present)) "" else paste0(" with ", sum(present), " of ", length(present), " combinations"),
-         " (", lv, ")")
-}
-
-## sentence describing the analysis model in terms of the factors of the design
-design_model_text <- function(factors, present, res) {
-  fn <- names(factors); nf <- length(fn); ncell <- sum(present)
-  terms <- if (!all(present)) paste0("one mean for each of the ", ncell, " combinations of ", and_join(fn),
-                                     " included in the design") else
-    if (nf == 1) fn else if (nf == 2) paste0(fn[1], ", ", fn[2], " and the ", fn[1], "-by-", fn[2], " interaction") else
-      paste0(paste(fn, collapse = ", "), " and all their interactions")
-  runs_txt <- if (res$runs > 1) paste0("replication run (", res$runs, " runs)") else NULL
-  covs <- if (res$interaction) {
-    items <- c("sex", paste0("the interaction of sex with ",
-                             if (nf == 1) fn else paste0("the ", paste(fn, collapse = "-by-"), " combinations")),
-               if (!is.null(runs_txt)) paste0(runs_txt, " as an additive effect"))
-    if (length(items) == 2) paste(items, collapse = " and ") else
-      paste0(paste(items[-3], collapse = ", "), ", and ", items[3])
-  } else if (res$sex || !is.null(runs_txt)) {
-    add <- c(if (res$sex) "sex", runs_txt)
-    paste0(and_join(add), if (length(add) > 1) " as additive effects" else " as an additive effect")
-  } else NULL
-  model <- paste0(" The calculation assumes that the outcome is analysed by a linear model ",
-                  if (all(present)) "including " else "with ", terms,
-                  if (!is.null(covs)) paste0(", and additionally ", covs) else "")
-  n <- res$n
-  alloc <- if (res$sex && res$runs > 1) paste0(n / (2 * res$runs), " animals of each sex in each replication run") else
-    if (res$sex) paste0(n / 2, " animals of each sex") else if (res$runs > 1) paste0(n / res$runs, " animals in each replication run") else NULL
-  units <- c(fn, if (res$sex) "sex", if (res$runs > 1) "replication run")
-  within <- if (length(units) == 1) paste0("each level of ", units) else paste0("each combination of ", and_join(units))
-  paste0(model, if (!is.null(alloc)) paste0(", with a balanced allocation of ", alloc, " per group") else "",
-         ", and that the standard deviation refers to the residual standard deviation within ", within,
-         "; the model has ", res$df, " error degrees of freedom.")
-}
-
-## generated statement
-design_statement <- function(res, fam, questions, factors, present, sl, m, power, std, name, unit, method) {
-  L <- nrow(fam$C)
-  level <- if (method == "none" && L > 1)
-    paste0("With a two-sided significance level of ", sl, " for each comparison (no correction for multiple testing)") else
-    paste0("With a two-sided ", if (L > 1) "familywise " else "", "significance level of ", sl)
-  corr <- if (m > 1) paste0(", corrected for ", m, " outcome variables to ", signif(sl / m, 3)) else ""
-  how <- if (L == 1 || method == "none") "" else if (method == "bonferroni") ", corrected by Bonferroni's method," else
-    ", tested simultaneously by the maximum-t method (multivariate t distribution),"
-  used <- sort(unique(fam$question))
-  deltas <- vapply(used, function(k) paste0(questions[[k]]$delta, " ", unit, " for ",
-                                            question_description(questions[[k]])), "")
-  cmp <- paste0("(", seq_len(L), ") ", fam$labels, collapse = "; ")
-  paste0(level, corr, ", ",
-         if (L == 1) "the comparison" else paste0("each of the ", L, " comparisons"),
-         " between the ", res$cells, " groups of a ", design_description(factors, present), how,
-         " has at least ", power, "% power with ", res$n, " subjects in each group (", res$total,
-         " in total) to detect the smallest biologically relevant difference in the primary outcome variable ",
-         name, ", if the within-group standard deviation is ", std, " ", unit,
-         ". The smallest biologically relevant difference", if (length(used) > 1) "s are " else " is ",
-         and_join(deltas), ". The comparison", if (L > 1) "s are: " else " is: ", cmp, ".",
-         design_model_text(factors, present, res),
-         " The GINGER2 tool of the Institute of Clinical Biometrics at the Medical University of Vienna, available at https://clinicalbiometrics.shinyapps.io/GINGER2/, was used for sample size calculations.")
-}
 
 ## ---------------------------------------------------------------------------
 ## UI
@@ -424,21 +342,30 @@ designServer <- function(id) {
         p("Here you can generate a standard text to describe the sample size calculation. Please provide the name of the outcome variable and its units of measurement:"),
         fluidRow(column(6, textInput(ns("ep_name"), "Name of outcome variable:")),
                  column(6, textInput(ns("ep_unit"), "Units of measurement:"))),
-        actionButton(ns("gen"), "Generate"), br(), br(),
+        fluidRow(column(6, selectInput(ns("style"), "Statement style:", statement_styles, selected = 1)),
+                 column(6, br(), actionButton(ns("gen"), "Generate"))), br(),
         uiOutput(ns("statement")), uiOutput(ns("clip")),
         br(), h4("Analysis notebook"),
         p("Download a Quarto notebook (.qmd) with R code that reads your data (one row per measured outcome value), fits the planned ANOVA model, tests the pre-specified comparisons with the planned multiplicity correction, and shows the data as boxplots with brackets and asterisks for significant comparisons. The data template (CSV) has the format expected by the notebook. Name and units of the outcome variable are taken from the fields above."),
+        radioButtons(ns("csv_type"), "CSV format of the data template:",
+                     c("Semicolon-separated, decimal comma (csv2)" = "csv2",
+                       "Comma-separated, decimal point (csv)" = "csv"), selected = "csv2", inline = TRUE),
         downloadButton(ns("dl_qmd"), "Download Quarto notebook"),
         downloadButton(ns("dl_csv"), "Download data template (CSV)"),
+        br(), br(), h4("Reproducible sample size calculation"),
+        p("Download a Quarto notebook (.qmd) that reproduces this sample size calculation in R, with the same functions as the app, and generates all four statement styles. The assumptions (standard deviation, relevant differences, power, significance level, number of outcome variables, multiplicity correction, sex and replication runs) can be changed in RStudio; the design and the comparisons stay fixed. Requires the R packages mvtnorm and knitr."),
+        downloadButton(ns("dl_ss"), "Download sample size notebook"),
         br(), br()
       )
     })
-    statement <- eventReactive(input$gen, {
-      r <- result(); req(r, input$ep_name != "", input$ep_unit != "")
-      design_statement(r, family(), questions(), factors(), present(), r$settings$sl, r$settings$m,
-                       r$settings$power, r$settings$std, input$ep_name, input$ep_unit, r$settings$method)
+    statement <- reactive({
+      req(input$gen > 0)
+      r <- result(); req(r, isolate(input$ep_name) != "", isolate(input$ep_unit) != "")
+      input$gen
+      design_statement(r, family(), questions(), factors(), present(), r$settings,
+                       isolate(input$ep_name), isolate(input$ep_unit), input$style %||% 1)
     })
-    output$statement <- renderUI(HTML(paste0("<p>", statement(), "</p>")))
+    output$statement <- renderUI(HTML(paste0("<p>", gsub("\n", "<br>", htmltools::htmlEscape(statement())), "</p>")))
 
     ## analysis notebook and data template
     ep_name <- reactive(if (nzchar(trimws(input$ep_name %||% ""))) trimws(input$ep_name) else "outcome")
@@ -448,17 +375,25 @@ designServer <- function(id) {
       content = function(file) {
         r <- result(); req(r)
         stmt <- if (nzchar(trimws(input$ep_name %||% "")) && nzchar(ep_unit()))
-          design_statement(r, family(), questions(), factors(), present(), r$settings$sl, r$settings$m,
-                           r$settings$power, r$settings$std, ep_name(), ep_unit(), r$settings$method) else NULL
+          design_statement(r, family(), questions(), factors(), present(), r$settings,
+                           ep_name(), ep_unit(), input$style %||% 1) else NULL
         txt <- make_qmd(r, family(), questions(), factors(), present(), r$settings, ep_name(), ep_unit(), stmt)
+        writeLines(enc2utf8(txt), file, useBytes = TRUE)
+      })
+    output$dl_ss <- downloadHandler(
+      filename = function() paste0("GINGER2_samplesize_", outcome_column(ep_name()), ".qmd"),
+      content = function(file) {
+        r <- result(); req(r)
+        txt <- make_samplesize_qmd(r, family(), questions(), factors(), present(), r$settings, ep_name(), ep_unit())
         writeLines(enc2utf8(txt), file, useBytes = TRUE)
       })
     output$dl_csv <- downloadHandler(
       filename = function() paste0(outcome_column(ep_name()), "_data.csv"),
       content = function(file) {
         r <- result(); req(r)
-        write.csv(make_data_template(factors(), present(), r$n, r$sex, r$runs, outcome_column(ep_name())),
-                  file, row.names = FALSE, na = "")
+        tmpl <- make_data_template(factors(), present(), r$n, r$sex, r$runs, outcome_column(ep_name()))
+        if (identical(input$csv_type %||% "csv2", "csv2")) write.csv2(tmpl, file, row.names = FALSE, na = "") else
+          write.csv(tmpl, file, row.names = FALSE, na = "")
       })
     output$clip <- renderUI(rclipButton(ns("copy"), "Copy to Clipboard", statement(), modal = FALSE, icon = icon("clipboard")))
 

@@ -30,3 +30,15 @@ for (d in list(c(23, 30), c(23, 23))) for (meth in c("maxt", "bonferroni", "none
   cat(sprintf("8: design assistant, differences %g/%g, %-10s n = %3d, error df = %3d, critical value = %.4f, power = %s%%\n",
               d[1], d[2], meth, r$n, r$df, r$crit, paste(sprintf("%.2f", 100 * r$power), collapse = "/")))
 }
+f9 <- list(Treatment = c("vehicle", "low dose", "high dose"), Genotype = c("WT", "KO"), Age = c("young", "old")); p9 <- rep(TRUE, 12)
+q9 <- contrasts_levels(f9, p9, "Treatment", "reference", "vehicle", within = c("Genotype", "Age")); q9$delta <- 23
+for (meth in c("maxt", "bonferroni", "none")) {
+  r <- design_n(build_family(list(q9), p9), 15, 0.8, method = meth, factors = f9, present = p9)
+  cat(sprintf("9: three factors, %-10s n = %3d, error df = %3d, critical value = %.4f, lowest power = %.2f%%\n", meth, r$n, r$df, r$crit, 100 * min(r$power)))
+}
+f10 <- list(Treatment = c("vehicle", "drug"), Genotype = c("WT", "KO")); p10 <- rep(TRUE, 4)
+qa <- contrasts_levels(f10, p10, "Treatment", "reference", "vehicle", within = "Genotype"); qa$delta <- 23
+qb <- contrasts_interaction(f10, p10, "Treatment", "vehicle", "Genotype", "reference", "WT"); qb$delta <- 30
+r <- design_n(build_family(list(qa, qb), p10), 15, 0.8, sex = TRUE, runs = 2, factors = f10, present = p10)
+cat(sprintf("10: both sexes, 2 runs: n = %d (without balancing %d), error df = %d, power = %s%%\n", r$n, r$n_unbalanced, r$df,
+            paste(sprintf("%.2f", 100 * r$power), collapse = "/")))

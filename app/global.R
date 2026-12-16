@@ -19,7 +19,7 @@ strata.num <- 2:10   # comparisons of treatment effects: k = 2 * strata groups
 no.num <- 1:5
 runs.num <- 1:3
 
-#General simulation-INterpolation tool for designing multiGroup ExpeRiments
+# GINGER2: Guidance IN sample size for designing multiGroup ExpeRiments, Version 2
 
 tab_files <- list.files(path = "files", full.names = T, recursive = T)
 order <- c(2,3,4,5,6,7,1)

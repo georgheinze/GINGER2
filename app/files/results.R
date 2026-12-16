@@ -35,6 +35,9 @@ results <- mainPanel(
                        ), 
                        fluidRow(
                          column(6,
+                                selectInput("statement_style", "Statement style:", statement_styles, selected = 1)
+                         ),
+                         column(6, br(),
                                 actionButton("generate_text", "Generate")
                          )
                        ),

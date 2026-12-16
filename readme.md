@@ -1,6 +1,7 @@
-# GINGER2: sample size calculation for multigroup animal experiments
+# GINGER2: Guidance IN sample size for designing multiGroup ExpeRiments, Version 2
 
-GINGER2 is the successor of the GINGER Shiny app. It computes the sample size per group
+GINGER2 is the successor of the GINGER Shiny app (version 1). It is available at
+https://clinicalbiometrics.shinyapps.io/GINGER2/. It computes the sample size per group
 (or the actual power) for pairwise comparisons in multigroup ANOVA designs with Tukey, Dunnett,
 Bonferroni or no multiplicity correction, for 1 to 5 outcome variables.
 
@@ -48,10 +49,22 @@ Bonferroni or no multiplicity correction, for 1 to 5 outcome variables.
    row per measured outcome value), fits the planned cell-means model (sex and run in sum-to-zero
    coding), tests the pre-specified contrasts with the planned correction (multcomp::glht:
    single-step, Bonferroni or none), and shows boxplots with brackets and asterisks for significant
-   comparisons of two groups, plus a plot of all comparisons with confidence intervals. Without a
-   data file it runs on simulated example data. Rendering needs Quarto and the R packages
+   comparisons of two groups, plus a plot of all comparisons with confidence intervals. Without data
+   (no file, or the unfilled template) it runs on simulated example data under a non-null
+   scenario close to the relevant differences, and shows that scenario. Rendering needs Quarto and the R packages
    multcomp, ggplot2 and knitr (not needed by the app itself).
-9. **Clipboard button.** The "Copy to Clipboard" buttons pass the icon as a named argument;
+9. **Statement styles.** Both tabs generate the statement in four styles with the same
+   information: (1) protocol, one paragraph (default); (2) protocol, list; (3) compact, for
+   word-limited forms; (4) methods section of a paper, in past tense.
+10. **Name.** The app is now called GINGER2, "Guidance IN sample size for designing multiGroup
+   ExpeRiments, Version 2", at https://clinicalbiometrics.shinyapps.io/GINGER2/.
+11. **Data template format.** Semicolon-separated with decimal comma (csv2, default) or
+   comma-separated with decimal point.
+12. **Reproducible sample size notebook.** The design assistant exports a Quarto notebook that
+   reproduces the sample size calculation in R (design and comparisons fixed; assumptions
+   editable; GINGER2 functions embedded; power curve; all four statement styles). Needs the R
+   packages mvtnorm and knitr.
+13. **Clipboard button.** The "Copy to Clipboard" buttons pass the icon as a named argument;
    with rclipboard >= 0.2 an unnamed icon was taken as the tooltip, which produced the message
    "tooltip must be a character string".
 
@@ -63,11 +76,12 @@ Bonferroni or no multiplicity correction, for 1 to 5 outcome variables.
 | `app/power_functions.R` | Power, critical values, degrees of freedom and sample size search |
 | `app/design_functions.R` | Design assistant: groups, contrast templates, family critical values, sample size, mapping to the Compute tab |
 | `app/design_assistant.R` | Design assistant: tab UI and server module |
-| `app/qmd_export.R` | Design assistant: analysis notebook (.qmd) and data template (CSV) |
+| `app/qmd_export.R` | Design assistant: analysis notebook and sample size notebook (.qmd), data template (CSV) |
 | `app/statements.R` | Helpers for the generated statements (Compute tab and design assistant) |
 | `validation/check_against_v1.R` | Compares closed-form power with the GINGER 1 simulated table (needs the v1 `simulated_data.csv`) and Dunnett critical values with `mvtnorm` |
 | `validation/simulate_covariates.R` | Monte Carlo check of the formulae with data containing sex and run effects |
 | `validation/simulate_effect_contrasts.R` | Monte Carlo check of power for comparisons of treatment effects between strata |
+| `validation/check_samplesize_notebook.R` | Runs the generated sample size notebook and compares n, critical values and statements with the app, also after changing assumptions |
 | `validation/check_analysis_notebook.R` | Runs the generated analysis notebook on simulated data and compares estimates, df and critical values with direct computations |
 | `validation/simulate_design_assistant.R` | Monte Carlo check of the design assistant (familywise error and power, Example 8) |
 | `validation/examples.R` | Recomputes the examples of the help page |

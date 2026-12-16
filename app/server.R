@@ -176,63 +176,24 @@ function(input, output, session){
     HTML(paste("<p> Effect size: ", effsize, " </p>"))
   })
   
-  generated_text <- eventReactive(input$generate_text,{
-    req(input$endpoint_name!="", input$endpoint_unit!="")
-    
+  generated_text <- reactive({
+    req(input$generate_text > 0)
+    input$generate_text
+    name <- isolate(input$endpoint_name); unit <- isolate(input$endpoint_unit)
+    req(name != "", unit != "")
     out <- out()
-    if(out$samplesize!="" && out$effects){
-      return(effects_statement(out, sl = as.numeric(input$sl), m = as.numeric(input$number_outcomes),
-                               power = input$power, diff = input$diff, std = input$std,
-                               name = input$endpoint_name, unit = input$endpoint_unit))
-    }
-    if(out$samplesize!=""){
-      if(input$number_outcomes > 1) {
-        method.text <- switch(input$method, 
-                             Dunnett = paste0(", corrected for ", as.numeric(input$number_outcomes), " outcome variables to ", 
-                                              signif(as.numeric(input$sl)/as.numeric(input$number_outcomes),3), ", pairwise post-hoc comparisons of ", 
-                                              as.numeric(input$number_groups)-1, 
-                                              " experimental groups against a control group using Dunnett's correction with ", 
-                                              out$samplesize, " subjects in each group have "), 
-                             Tukey = paste0(", corrected for ", as.numeric(input$number_outcomes), " outcome variables to ", 
-                                            signif(as.numeric(input$sl)/as.numeric(input$number_outcomes),3),
-                                            ", pairwise post-hoc comparisons using Tukey's HSD correction between ", 
-                                            as.numeric(input$number_groups), " groups with ", out$samplesize, " subjects in each group have "), 
-                             Bonferroni = paste0(", corrected for ", as.numeric(input$number_outcomes), " outcome variables to ", 
-                                                 signif(as.numeric(input$sl)/as.numeric(input$number_outcomes),3),", ", input$num.group.comp  ,
-                                                 " post-hoc comparisons using Bonferroni's correction between ", as.numeric(input$number_groups), 
-                                                 " groups with ", out$samplesize, " subjects in each group have "), 
-                             None = paste0(", 1 comparison using no correction for ", input$number_groups, " groups with ", 
-                                           out$samplesize, " subjects in each group have "))
-      }
-      else {
-        method.text <- ""
-        if(input$number_groups==2){
-          method.text <- paste0(if(out$sex || out$runs > 1) " a comparison of the two groups with " else " a two-sample t-test with ",
-                                out$samplesize, " subjects in each group has ")
-        }
-        else {
-          method.text <- switch(input$method, 
-                             Dunnett = paste0(" pairwise post-hoc comparisons of ", as.numeric(input$number_groups) - 1 , 
-                                              " experimental groups against a control group using Dunnett's correction with ", 
-                                              out$samplesize, " subjects in each group have "), 
-                             Tukey = paste0(" pairwise post-hoc comparisons using Tukey's HSD correction between ", 
-                                            input$number_groups, " groups with ", out$samplesize, " subjects in each group have "), 
-                             Bonferroni = paste0(", ", input$num.group.comp  ," post-hoc comparisons using Bonferroni's correction between ", 
-                                                 input$number_groups, " groups with ", out$samplesize, " subjects in each group have "), 
-                             None = paste0(", 1 comparison using no correction for ", input$number_groups, " groups with ", out$samplesize, " subjects in each group have "))
-        }
-      }
-      text <- paste0("With a two-sided significance level of ", input$sl, method.text, input$power, "% power to detect a mean difference in the primary outcome variable ", input$endpoint_name,
-                     " of ", input$diff , " ", input$endpoint_unit, " if the within-group standard deviation is ", input$std, " ", 
-                     input$endpoint_unit, ", corresponding to an effect size of ", abs(round(input$diff/input$std, 3)), ".", covariate_text(out),
-                     " The GINGER tool of the Institute of Clinical Biometrics at the Medical University of Vienna, available at https://clinicalbiometrics.shinyapps.io/GINGER/, was used for sample size calculations.")
-      text
-    }
+    if (identical(out$samplesize, "")) return(NULL)
+    compute_statement(list(sl = as.numeric(isolate(input$sl)), m = as.numeric(isolate(input$number_outcomes)),
+                           method = out$method, k = out$k, j = out$j, effects = out$effects, G = out$G,
+                           power = isolate(input$power), diff = isolate(input$diff), std = isolate(input$std),
+                           name = name, unit = unit, n = out$samplesize, sex = out$sex,
+                           interaction = out$interaction, runs = out$runs, df = out$df),
+                      input$statement_style %||% 1)
   })
-  
+
   output$text1 <- renderUI({
     #Copy to clipboard button
-    HTML(paste0('<p>', generated_text(), '</p>'))
+    HTML(paste0('<p>', gsub("\n", "<br>", htmltools::htmlEscape(generated_text())), '</p>'))
   })
   output$clip <- renderUI({
     rclipButton("test", "Copy to Clipboard", generated_text(), modal = FALSE, icon = icon("clipboard"))

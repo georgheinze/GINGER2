@@ -312,3 +312,21 @@ main_app_mapping <- function(fam, factors, present, method = "maxt", equal_delta
   }
   NULL
 }
+
+## ---------------------------------------------------------------------------
+## contrasts of a stored question for the current design
+question_contrasts <- function(q, factors, present) {
+  cl <- cell_labels(design_cells(factors))
+  need <- c(q$f, q$h, q$within)
+  if (!all(need %in% names(factors))) stop("factor no longer in the design")
+  res <- switch(q$type,
+    levels = contrasts_levels(factors, present, q$f, q$pairs, q$ref, q$within),
+    interaction = contrasts_interaction(factors, present, q$f, q$ref_f, q$h, q$pairs, q$ref_h, q$within),
+    cells = {
+      i <- match(q$cell_i, cl); j <- match(q$cell_j, cl)
+      if (is.na(i) || is.na(j)) stop("group no longer in the design")
+      contrasts_cells(factors, present, i, j)
+    })
+  res$delta <- q$delta
+  res
+}

@@ -37,7 +37,7 @@ footer <- tags$footer(style = "
                                 <div class="col-xs-12 col-sm-6 col-md-3">
                                     <div class="widget no-box">
                                         <h5>Contact Us<span></span></h5>
-                                        <p><a href="mailto:biometrie@meduniwien.ac.at?subject=GINGER query">biometrie@meduniwien.ac.at</a></p>
+                                        <p><a href="mailto:biometrie@meduniwien.ac.at?subject=GINGER2 query">biometrie@meduniwien.ac.at</a></p>
                                         </ul>
                                     </div>
                                 </div>
