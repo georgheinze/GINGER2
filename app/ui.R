@@ -6,7 +6,9 @@ bootstrapPage(includeCSS("www/style.css"),
                            ')
                 ),
                 tags$head(
+                          tags$link(rel = "icon", type = "image/png", sizes = "32x32", href = "favicon-32.png"),
                           tags$link(rel = "icon", type = "image/x-icon", href = "favicon.ico"),
+                          tags$script(src = "favicon.js"),
                           tags$link(rel = "apple-touch-icon", href = "apple-touch-icon.png")),
     navbarPage(title = tags$span(class = "brand-with-logo",
                              tags$img(src = "GINGER2_logo.png", class = "navbar-logo", alt = "Ginger"),
