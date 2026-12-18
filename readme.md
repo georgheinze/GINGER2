@@ -68,6 +68,26 @@ Bonferroni or no multiplicity correction, for 1 to 5 outcome variables.
    with rclipboard >= 0.2 an unnamed icon was taken as the tooltip, which produced the message
    "tooltip must be a character string".
 
+## Running GINGER2 on your own computer (launcher)
+
+Requirements: R (https://cran.r-project.org/). On the first start, the launcher installs the
+missing R packages (shiny, shinyjs, shinyWidgets, rclipboard, mvtnorm) into the user library;
+this needs an internet connection once. Keep the folders `app` and `launcher` side by side.
+GINGER2 opens in the default browser and R stops when the browser tab is closed.
+
+| System | Start directly | Create a desktop icon (once) |
+|---|---|---|
+| Windows | double-click `launcher/GINGER2.bat` | double-click `launcher/Windows_create_desktop_shortcut.bat` (desktop and Start menu) |
+| macOS | double-click `launcher/GINGER2.command` | double-click `launcher/macOS_create_desktop_app.command` (creates `GINGER2.app` on the desktop and in ~/Applications) |
+| Linux | run `launcher/GINGER2.sh` | run `launcher/Linux_create_desktop_shortcut.sh` (desktop and application menu) |
+
+Notes: on macOS, if the first double-click is blocked, right-click the `.command` file and choose
+Open. The desktop icon points to the launcher folder; after moving the GINGER2 folder, create the
+icon again. `launcher/GINGER2_online.url` opens the online version, and `Rscript
+launcher/launch_GINGER2.R` works on every system. The icons (Ginger the gerbil) are in
+`launcher/icons` (.ico for Windows, .icns for macOS, .png); the app shows the same picture in the
+navigation bar and as browser favicon (`app/www`).
+
 ## Files
 
 | Path | Content |
@@ -78,6 +98,7 @@ Bonferroni or no multiplicity correction, for 1 to 5 outcome variables.
 | `app/design_assistant.R` | Design assistant: tab UI and server module |
 | `app/qmd_export.R` | Design assistant: analysis notebook and sample size notebook (.qmd), data template (CSV) |
 | `app/statements.R` | Helpers for the generated statements (Compute tab and design assistant) |
+| `launcher/` | Local start scripts, desktop shortcut creators and icons (see above) |
 | `validation/check_against_v1.R` | Compares closed-form power with the GINGER 1 simulated table (needs the v1 `simulated_data.csv`) and Dunnett critical values with `mvtnorm` |
 | `validation/simulate_covariates.R` | Monte Carlo check of the formulae with data containing sex and run effects |
 | `validation/simulate_effect_contrasts.R` | Monte Carlo check of power for comparisons of treatment effects between strata |

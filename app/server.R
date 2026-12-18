@@ -1,5 +1,8 @@
 function(input, output, session){
 
+  ## local use via the launcher: stop R when the browser tab is closed
+  if (isTRUE(getOption("GINGER2.local", FALSE))) session$onSessionEnded(function() stopApp())
+
   ## design assistant tab; settings can be transferred to the Compute tab
   pending_j <- reactiveVal(NULL)
   da <- designServer("design")

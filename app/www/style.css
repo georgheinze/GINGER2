@@ -126,6 +126,20 @@ label {
   font-weight: 400;
   font-size: 22px;
 }
+.navbar .navbar-brand.brand-with-logo,
+.navbar .navbar-brand {
+  display: flex;
+  align-items: center;
+}
+.navbar .brand-with-logo {
+  display: inline-flex;
+  align-items: center;
+}
+.navbar .navbar-logo {
+  height: 40px;
+  width: 40px;
+  margin: -10px 10px -10px 0;
+}
 .navbar-fixed-top.scrolled {
   background-color: rgb(232,232,232) !important;
   transition: background-color 100ms linear;
