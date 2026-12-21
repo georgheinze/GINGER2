@@ -143,3 +143,32 @@ ginger_n <- function(k, psi, power, method, alpha = 0.05, m = 1, j = 1,
        df = ginger_df(n, k, sex, interaction, runs),
        actual_power = pw(n))
 }
+
+## --------------------------------------------------------------------------
+## Standard deviation used for planning
+## If the SD s was estimated in a pilot experiment with n_pilot animals, the
+## one-sided upper (conf)% confidence bound from the chi-squared distribution
+## of (n_pilot - 1) s^2 / sigma^2 is used:
+##   s_U = s * sqrt((n_pilot - 1) / qchisq(1 - conf, n_pilot - 1))
+sd_upper <- function(s, n_pilot, conf = 0.9) {
+  df <- n_pilot - 1
+  s * sqrt(df / qchisq(1 - conf, df))
+}
+
+## s: SD as entered; source: "large" (previous large-sample study) or "pilot";
+## n_pilot: animals in the pilot experiment; conf: confidence level in percent.
+## Returns list(s, used, source, n_pilot, conf, df) or a character error message.
+sd_planning <- function(s, source = "large", n_pilot = NA, conf = 90) {
+  if (is.null(s) || is.na(s) || s <= 0) return("Please specify a positive standard deviation.")
+  if (!identical(source, "pilot"))
+    return(list(s = s, used = s, source = "large", n_pilot = NA, conf = NA, df = NA))
+  if (is.null(n_pilot) || is.na(n_pilot) || n_pilot < 2 || n_pilot != round(n_pilot))
+    return("Please specify the number of animals in the pilot experiment (a whole number of at least 2).")
+  if (is.null(conf) || is.na(conf) || conf < 50 || conf >= 100)
+    return("Please specify a confidence level for the upper bound of the standard deviation of at least 50 and below 100 percent.")
+  list(s = s, used = sd_upper(s, n_pilot, conf / 100), source = "pilot",
+       n_pilot = n_pilot, conf = conf, df = n_pilot - 1)
+}
+
+## SD as shown in texts: as entered, or the upper bound with 4 significant digits
+sd_shown <- function(sdp) if (identical(sdp$source, "pilot")) format(signif(sdp$used, 4)) else format(sdp$s)

@@ -1,3 +1,29 @@
+## inputs for the source of the standard deviation (Compute tab and design assistant)
+sd_source_ui <- function(ns = shiny::NS(NULL)) {
+  tagList(
+    prettyRadioButtons(ns("sd_source"), "Source of the standard deviation:",
+                       choices = c("This SD is from a previous large-sample study" = "large",
+                                   "This SD is from a pilot experiment" = "pilot"),
+                       selected = "large", shape = "round", fill = TRUE),
+    conditionalPanel("input.sd_source == 'pilot'", ns = ns,
+      fluidRow(
+        column(6, numericInput(ns("n_pilot"), "Number of animals in the pilot experiment:", 10, min = 2, step = 1)),
+        column(6, numericInput(ns("sd_conf"), "Upper confidence bound of the SD (%):", 90, min = 50, max = 99.9, step = 5))
+      ),
+      helpText("The calculation uses the one-sided upper confidence bound of the SD, based on the chi-squared distribution with (number of animals - 1) degrees of freedom.")
+    )
+  )
+}
+
+## text shown below the SD: SD used for the calculation and effect size
+sd_info_html <- function(sdp, diff = NULL, label = "Effect size") {
+  if (is.character(sdp)) return(HTML(paste0("<p style='color:#a94442'>", sdp, "</p>")))
+  es <- if (!is.null(diff) && !is.na(diff)) paste0("<p>", label, ": ", abs(round(diff / sdp$used, 3)), "</p>") else ""
+  if (sdp$source != "pilot") return(HTML(es))
+  HTML(paste0("<p>SD used for the calculation: <b>", sd_shown(sdp), "</b> (", sdp$conf,
+              "% upper confidence bound, ", sdp$df, " degrees of freedom)</p>", es))
+}
+
 ## GINGER2 design assistant: tab "Design assistant"
 ## Users describe a (full or incomplete) factorial design, collect the comparisons
 ## of interest in one family, and obtain the sample size per group (cell). If the
@@ -87,6 +113,8 @@ designUI <- function(id) {
           column(6, numericInput(ns("std"), "Standard deviation within groups:", 2, min = 0)),
           column(6, selectInput(ns("m"), "Number of outcome variables:", 1:5))
         ),
+        sd_source_ui(ns),
+        uiOutput(ns("sd_info")),
         fluidRow(
           column(6, numericInput(ns("power"), "Power in percent", min = 1, max = 99, value = 80)),
           column(6, numericInput(ns("sl"), "Significance level:", value = 0.05, min = 0.001, max = 0.2, step = 0.005))
@@ -236,7 +264,12 @@ designServer <- function(id) {
     observeEvent(input$clear_q, { questions(list()); result(NULL) })
     ## a displayed result no longer applies when the design or the parameters change
     observeEvent(list(parsed(), input$design_type, input$cells, input$correction, input$sex, input$sex_int,
-                      input$runs, input$std, input$m, input$power, input$sl), result(NULL), ignoreInit = TRUE)
+                      input$runs, input$std, input$sd_source, input$n_pilot, input$sd_conf,
+                      input$m, input$power, input$sl), result(NULL), ignoreInit = TRUE)
+
+    ## standard deviation used for planning (upper confidence bound if from a pilot experiment)
+    sdp <- reactive(sd_planning(input$std, input$sd_source %||% "large", input$n_pilot, input$sd_conf))
+    output$sd_info <- renderUI({ req(input$std); sd_info_html(sdp()) })
 
     ## current family (rebuilt from the stored questions for the current design)
     family <- reactive({
@@ -280,11 +313,12 @@ designServer <- function(id) {
       if (!is.null(fam$error)) { showNotification(fam$error, type = "error"); return() }
       sl <- input$sl; std <- input$std; pw <- input$power
       if (is.null(sl) || is.na(sl) || sl <= 0 || sl >= 0.5) { showNotification("Please specify a significance level between 0 and 0.5.", type = "error"); return() }
-      if (is.null(std) || is.na(std) || std <= 0) { showNotification("Please specify a positive standard deviation.", type = "error"); return() }
+      sdp_ <- sdp()
+      if (is.character(sdp_)) { showNotification(sdp_, type = "error"); return() }
       if (is.null(pw) || is.na(pw) || pw <= 0 || pw >= 100) { showNotification("Please specify a power between 1 and 99 percent.", type = "error"); return() }
       sex <- isTRUE(input$sex); inter <- sex && isTRUE(input$sex_int); runs <- as.numeric(input$runs)
       r <- withProgress(message = "Computing sample size ...", value = 0.5,
-        design_n(fam, sigma = std, power = pw / 100, alpha = sl, m = as.numeric(input$m),
+        design_n(fam, sigma = sdp_$used, power = pw / 100, alpha = sl, m = as.numeric(input$m),
                  method = input$correction, sex = sex, interaction = inter, runs = runs,
                  factors = factors(), present = present()))
       if (is.null(r)) {
@@ -295,7 +329,7 @@ designServer <- function(id) {
       }
       r$labels <- fam$labels; r$sex <- sex; r$interaction <- inter; r$runs <- runs
       r$mapping <- main_app_mapping(fam, factors(), present(), input$correction)
-      r$settings <- list(sl = sl, std = std, power = pw, m = as.numeric(input$m), method = input$correction,
+      r$settings <- list(sl = sl, std = sdp_$used, sdp = sdp_, power = pw, m = as.numeric(input$m), method = input$correction,
                          delta = unique(fam$delta))
       result(r)
     })
@@ -311,6 +345,9 @@ designServer <- function(id) {
                if (r$settings$method == "bonferroni") "Bonferroni" else
                if (r$settings$method == "none") "no correction for multiple testing" else if (!is.null(r$exact))
                  paste0("exact, ", r$exact$method, " structure") else "maximum-t", "); error degrees of freedom: ", r$df, "."),
+        if (r$settings$sdp$source == "pilot") paste0("Standard deviation used: ", sd_shown(r$settings$sdp), " (",
+          r$settings$sdp$conf, "% upper confidence bound of the SD of ", format(r$settings$sdp$s),
+          " from a pilot experiment with ", r$settings$sdp$n_pilot, " animals)."),
         if (r$sex || r$runs > 1) paste0("Balanced allocation within each group: ",
           paste(c(if (r$sex) paste0(r$n / 2, " per sex"), if (r$runs > 1) paste0(r$n / r$runs, " per replication run")), collapse = ", "),
           if (r$n_unbalanced < r$n) paste0(" (without the balancing constraint, ", r$n_unbalanced, " per group would suffice)") else "", ".")
@@ -331,7 +368,8 @@ designServer <- function(id) {
     })
     observeEvent(input$transfer, {
       r <- result(); req(r, r$mapping)
-      transfer(c(r$mapping, list(delta = r$settings$delta, std = r$settings$std, power = r$settings$power,
+      transfer(c(r$mapping, list(delta = r$settings$delta, std = r$settings$sdp$s, sdp = r$settings$sdp,
+                                 power = r$settings$power,
                                  sl = r$settings$sl, m = r$settings$m, sex = r$sex, sex_int = r$interaction,
                                  runs = r$runs, stamp = Sys.time())))
     })

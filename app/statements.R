@@ -1,3 +1,6 @@
+## null-default operator (base R >= 4.4 has it; defined here for older R versions)
+if (!exists("%||%", mode = "function")) `%||%` <- function(x, y) if (is.null(x)) y else x
+
 ## GINGER2 - generated statements (Compute tab and design assistant)
 ##
 ## Four styles with the same information:
@@ -74,11 +77,26 @@ design_compact <- function(factors, present) {
 
 st_wrap <- function(parts) paste(parts[!vapply(parts, is.null, TRUE) & nzchar(unlist(lapply(parts, function(x) if (is.null(x)) "" else x)))], collapse = "")
 
+## note on an SD from a pilot experiment (upper confidence bound); "" otherwise
+## paren = TRUE: " (...)"; paren = FALSE: "; ..." (to be placed inside a parenthesis)
+st_sd_note <- function(sdp, unit = "", short = FALSE, paren = FALSE) {
+  if (is.null(sdp) || !identical(sdp$source, "pilot")) return("")
+  u <- if (nzchar(unit %||% "")) paste0(" ", unit) else ""
+  txt <- if (short) paste0(sdp$conf, "% upper bound of SD ", format(sdp$s), u, " from a pilot with n = ", sdp$n_pilot) else
+    paste0(sdp$conf, "% upper confidence bound for the standard deviation of ", format(sdp$s), u,
+           " estimated in a pilot experiment with ", sdp$n_pilot, " animals")
+  if (paren) paste0(" (", txt, ")") else paste0("; ", txt)
+}
+
 ## --------------------------------------------------------------------------
 ## Compute tab
 ## p: list(sl, m, method, k, j, effects, G, power, diff, std, name, unit, n,
-##         sex, interaction, runs, df)
+##         sex, interaction, runs, df, sdp); std is the SD used for planning,
+##         sdp (optional) the result of sd_planning()
 compute_statement <- function(p, style = 1) {
+  sdp <- p$sdp %||% list(s = p$std, used = p$std, source = "large")
+  sdd <- sd_shown(sdp)
+  sdn <- st_sd_note(sdp, p$unit); sdn3 <- st_sd_note(sdp, p$unit, short = TRUE)
   style <- as.numeric(style)
   past <- style == 4
   k <- p$k; n <- p$n; N <- k * n
@@ -138,26 +156,26 @@ compute_statement <- function(p, style = 1) {
     "1" = paste0("With ", n, " animals in each of the ", groups_txt, ", ", each, fam,
                  ", tested two-sided at a ", st_level(p$sl, p$m, familywise), ", ", verb, " at least ", p$power,
                  "% power to detect a ", diff_txt, " of ", p$diff, " ", p$unit, " in the primary outcome ", p$name,
-                 ", assuming a ", sd_name, " of ", p$std, " ", p$unit, " (effect size ", es, ").",
+                 ", assuming a ", sd_name, " of ", sdd, " ", p$unit, " (effect size ", es, sdn, ").",
                  if (cov) paste0(" The calculation assumes analysis by ", model, ", with a balanced allocation of ", alloc, ".") else "",
                  st_citation(1)),
     "2" = paste0("Sample size: ", n, " animals in each of the ", groups_txt, ".",
                  "\nComparisons: ", fam, "; two-sided, ", st_level(p$sl, p$m, familywise), ".",
                  "\nPower: at least ", p$power, "% for ", if (L > 1) "each comparison" else "the comparison", " to detect a ", diff_txt, " of ",
-                 p$diff, " ", p$unit, " in the primary outcome ", p$name, " (", sd_name, " ", p$std, " ", p$unit,
-                 ", effect size ", es, ").",
+                 p$diff, " ", p$unit, " in the primary outcome ", p$name, " (", sd_name, " ", sdd, " ", p$unit,
+                 ", effect size ", es, sdn, ").",
                  if (cov) paste0("\nAssumed analysis: ", sub("^a l", "L", model), "; balanced allocation of ", alloc, ".") else "",
                  st_citation(2)),
     "3" = paste0(n, " animals per group (", groups_short, ") provide \u2265", p$power, "% power for ", fam_short,
                  " (two-sided, ", st_level(p$sl, p$m, familywise, short = TRUE), meth_short, ") to detect a ", diff_txt, " of ",
                  p$diff, " ", p$unit, " in the primary outcome ", p$name, " (", if (cov) paste0("residual SD within ", st_within(p$sex, p$runs)) else "within-group SD",
-                 " ", p$std, " ", p$unit, ", effect size ", es,
+                 " ", sdd, " ", p$unit, ", effect size ", es, sdn3,
                  if (cov) paste0("; ", sub("^a linear", "linear", sub(" error degrees of freedom", " error df", model)), ", ", alloc) else "", ").",
                  st_citation(3)),
     "4" = paste0(st_citation(4), "With ", n, " animals in each of the ", groups_txt, ", ", each, fam,
                  ", tested two-sided at a ", st_level(p$sl, p$m, familywise), ", ", verb, " at least ", p$power,
                  "% power to detect a ", diff_txt, " of ", p$diff, " ", p$unit, " in the primary outcome ", p$name,
-                 ", assuming a ", sd_name, " of ", p$std, " ", p$unit, " (effect size ", es, ").",
+                 ", assuming a ", sd_name, " of ", sdd, " ", p$unit, " (effect size ", es, sdn, ").",
                  if (cov) paste0(" The calculation assumed analysis by ", model, ", with a balanced allocation of ", alloc, ".") else ""))
   txt
 }
@@ -242,7 +260,9 @@ design_statement <- function(res, fam, questions, factors, present, settings, na
   model <- st_model(st_model_terms(factors, present), res$sex, res$interaction, res$runs, plus = TRUE)
   alloc <- st_alloc(n, res$sex, res$runs)
   within <- st_within(res$sex, res$runs)
-  sdu <- paste0(settings$std, if (nzchar(unit)) paste0(" ", unit) else "")
+  sdp <- settings$sdp %||% list(s = settings$std, used = settings$std, source = "large")
+  sdu <- paste0(sd_shown(sdp), if (nzchar(unit)) paste0(" ", unit) else "")
+  sdn <- st_sd_note(sdp, unit, paren = TRUE); sdn3 <- st_sd_note(sdp, unit, short = TRUE, paren = TRUE)
   ncmp <- if (L > 1) paste0("each of ", L, " pre-specified comparisons") else "the pre-specified comparison"
   name_txt <- paste0("the primary outcome ", name)
 
@@ -251,22 +271,22 @@ design_statement <- function(res, fam, questions, factors, present, settings, na
                  ", tested two-sided at a ", st_level(settings$sl, settings$m, familywise), meth_long, ": ", cmp_long, ".",
                  " The calculation assumes analysis by ", model, " (", res$df, " error degrees of freedom)",
                  if (!is.null(alloc)) paste0(", a balanced allocation of ", alloc) else "",
-                 " and a residual standard deviation of ", sdu, " within ", within, ".", st_citation(1)),
+                 " and a residual standard deviation of ", sdu, " within ", within, sdn, ".", st_citation(1)),
     "2" = paste0("With ", n, " animals in each of the ", res$cells, " groups of a ", design, ", ", res$total, " in total, ",
                  if (L > 1) paste0("each of the following ", L, " comparisons") else "the following comparison",
                  " of ", name_txt, " has at least ", settings$power, "% power (two-sided, ",
                  st_level(settings$sl, settings$m, familywise), meth_mid, "):\n", cmp_list, ".",
                  "\nAssumed analysis: ", sub("^a l", "L", model), " (", res$df, " error degrees of freedom)",
                  if (!is.null(alloc)) paste0("; balanced allocation of ", alloc) else "",
-                 "; residual standard deviation within ", within, " ", sdu, ".", st_citation(2)),
+                 "; residual standard deviation within ", within, " ", sdu, sdn, ".", st_citation(2)),
     "3" = paste0(n, " animals per group (", design_compact(factors, present), "; ", res$cells, " groups, N = ", res$total, ") provide \u2265", settings$power,
                  "% power for ", if (L > 1) paste0("each of ", L, " comparisons") else "the comparison", " of ", name_txt,
                  " (two-sided, ", st_level(settings$sl, settings$m, familywise, short = TRUE), meth_short, "): ", cmp_short,
-                 ", assuming a residual SD of ", sdu, " within ", within, " in ", model, " (", res$df, " error df",
+                 ", assuming a residual SD of ", sdu, " within ", within, sdn3, " in ", model, " (", res$df, " error df",
                  if (!is.null(alloc)) paste0("; ", alloc) else "", ").", st_citation(3)),
     "4" = paste0(st_citation(4), "The experiment had a ", design, " with ", groups_n, ". This gave at least ", settings$power,
                  "% power for ", ncmp, " of ", name_txt, ", tested two-sided at a ", st_level(settings$sl, settings$m, familywise),
                  meth_long, ": ", cmp_past, ". The calculation assumed analysis by ", model, " (", res$df, " error degrees of freedom)",
                  if (!is.null(alloc)) paste0(", a balanced allocation of ", alloc) else "",
-                 " and a residual standard deviation of ", sdu, " within ", within, "."))
+                 " and a residual standard deviation of ", sdu, " within ", within, sdn, "."))
 }

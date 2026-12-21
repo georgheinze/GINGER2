@@ -75,7 +75,9 @@ make_qmd <- function(res, fam, questions, factors, present, settings, outcome_na
     "@@N@@" = as.character(res$n),
     "@@TOTAL@@" = as.character(res$total),
     "@@POWER@@" = as.character(settings$power),
-    "@@SD@@" = as.character(settings$std),
+    "@@SD@@" = paste0(sd_shown(settings$sdp %||% list(s = settings$std, used = settings$std, source = "large")),
+                      if (nzchar(unit %||% "")) paste0(" ", unit) else "",
+                      st_sd_note(settings$sdp, unit %||% "", paren = TRUE)),
     "@@ALPHA@@" = as.character(settings$sl),
     "@@M@@" = as.character(settings$m),
     "@@STATEMENT@@" = stmt,
@@ -483,7 +485,10 @@ make_samplesize_qmd <- function(res, fam, questions, factors, present, settings,
     "@@QUESTIONS@@" = q_code,
     "@@QCOMMENTS@@" = q_comments,
     "@@DELTAS@@" = paste0("c(", paste(deltas, collapse = ", "), ")"),
-    "@@SD@@" = format(settings$std),
+    "@@SD@@" = format((settings$sdp %||% list(s = settings$std))$s),
+    "@@SDSOURCE@@" = deparse((settings$sdp %||% list(source = "large"))$source),
+    "@@NPILOT@@" = format(if (identical(settings$sdp$source, "pilot")) settings$sdp$n_pilot else 10),
+    "@@SDCONF@@" = format(if (identical(settings$sdp$source, "pilot")) settings$sdp$conf else 90),
     "@@POWER@@" = format(settings$power),
     "@@ALPHA@@" = format(settings$sl),
     "@@M@@" = format(settings$m),
@@ -521,7 +526,7 @@ gave **@@N@@ animals per group (@@TOTAL@@ in total, @@DF@@ error degrees of free
 
 - The **design** (factors, groups) and the **comparisons** define the family of comparisons. They are fixed;
   to change them, use the design assistant again.
-- The **assumptions** (standard deviation, relevant differences, power, significance level, number of
+- The **assumptions** (standard deviation and its source, relevant differences, power, significance level, number of
   outcome variables, multiplicity correction, sex and replication runs) can be changed in the chunk
   *Assumptions*. Then render the notebook again (or run all chunks in RStudio).
 - The calculations use the GINGER2 functions in the chunk *GINGER2 functions*, copied from the app, so that
@@ -546,7 +551,11 @@ questions <- @@QUESTIONS@@
 
 ```{r}
 #| label: assumptions
-sd_within  <- @@SD@@     # within-group (residual) standard deviation
+sd_within  <- @@SD@@     # within-group (residual) standard deviation, as estimated
+sd_source  <- @@SDSOURCE@@   # "large": SD from a previous large-sample study (used as it is)
+                         # "pilot": SD from a pilot experiment; its upper confidence bound is used
+n_pilot    <- @@NPILOT@@      # number of animals in the pilot experiment (only for sd_source = "pilot")
+sd_conf    <- @@SDCONF@@      # confidence level (%) of the upper bound (only for sd_source = "pilot")
 relevant_differences <- @@DELTAS@@   # smallest relevant difference, one per question (see above)
 power      <- @@POWER@@     # desired power in percent (for each comparison)
 alpha      <- @@ALPHA@@   # two-sided familywise significance level
@@ -585,11 +594,28 @@ knitr::kable(data.frame(comparison = fam$labels, relevant_difference = fam$delta
                                        "Sum of squared contrast coefficients"))
 ```
 
+## Standard deviation used for planning
+
+If the standard deviation was estimated in a pilot experiment with $n$ animals, the calculation uses its
+one-sided upper confidence bound $s \sqrt{(n-1)/\chi^2_{n-1,\,1-\gamma}}$, where $\gamma$ is the
+confidence level.
+
+```{r}
+#| label: sd
+sdp <- sd_planning(sd_within, sd_source, n_pilot, sd_conf)
+if (is.character(sdp)) stop(sdp)
+sd_plan <- sdp$used
+cat("Standard deviation used for planning:", format(signif(sd_plan, 4)),
+    if (sdp$source == "pilot") paste0("(", sd_conf, "% upper confidence bound of ", sd_within,
+                                      ", pilot experiment with ", n_pilot, " animals, ", n_pilot - 1, " df)") else
+      "(from a previous large-sample study)", "\n")
+```
+
 ## Sample size
 
 ```{r}
 #| label: samplesize
-res <- design_n(fam, sigma = sd_within, power = power / 100, alpha = alpha, m = n_outcomes,
+res <- design_n(fam, sigma = sd_plan, power = power / 100, alpha = alpha, m = n_outcomes,
                 method = correction, sex = sex, interaction = sex && sex_interaction, runs = runs,
                 factors = factors, present = present)
 if (is.null(res)) stop("More than 1000 animals per group would be required.")
@@ -626,7 +652,7 @@ nn <- seq(max(u, ceiling(res$n / 2 / u) * u), ceiling(res$n * 1.6 / u) * u, by =
 nn <- nn[ginger_df(nn, res$cells, sex, sex && sex_interaction, runs) >= 1]
 pw <- vapply(nn, function(n) {
   df <- ginger_df(n, res$cells, sex, sex && sex_interaction, runs)
-  min(family_power(n, fam, sd_within, family_crit(fam, df, alpha / n_outcomes, correction, res$exact, precise = FALSE), df))
+  min(family_power(n, fam, sd_plan, family_crit(fam, df, alpha / n_outcomes, correction, res$exact, precise = FALSE), df))
 }, 0)
 plot(nn, 100 * pw, type = "b", pch = 19, xlab = "Animals per group", ylab = "Lowest power (%)", ylim = c(0, 100))
 abline(h = power, lty = 2); abline(v = res$n, lty = 3)
@@ -639,7 +665,7 @@ The four styles contain the same information.
 ```{r}
 #| label: statements
 #| results: asis
-settings <- list(sl = alpha, m = n_outcomes, power = power, std = sd_within, method = correction)
+settings <- list(sl = alpha, m = n_outcomes, power = power, std = sd_plan, sdp = sdp, method = correction)
 labels <- c("Style 1: protocol, one paragraph", "Style 2: protocol, list",
             "Style 3: compact (word-limited forms)", "Style 4: methods section (past tense)")
 ## special characters as HTML entities, so that they are shown correctly in any locale

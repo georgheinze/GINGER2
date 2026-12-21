@@ -20,6 +20,11 @@ function(input, output, session){
     updateSelectInput(session, "number_runs", selected = t$runs)
     updateNumericInput(session, "diff", value = t$delta)
     updateNumericInput(session, "std", value = t$std)
+    updatePrettyRadioButtons(session, "sd_source", selected = t$sdp$source %||% "large")
+    if (identical(t$sdp$source, "pilot")) {
+      updateNumericInput(session, "n_pilot", value = t$sdp$n_pilot)
+      updateNumericInput(session, "sd_conf", value = t$sdp$conf)
+    }
     updateNumericInput(session, "power", value = t$power)
     updateNumericInput(session, "sl", value = t$sl)
     updateNavbarPage(session, "navbar", "compute")
@@ -35,6 +40,9 @@ function(input, output, session){
       shinyjs::reset("no")
       shinyjs::reset("diff")
       shinyjs::reset("sd")
+      updatePrettyRadioButtons(session, "sd_source", selected = "large")
+      updateNumericInput(session, "n_pilot", value = 10)
+      updateNumericInput(session, "sd_conf", value = 90)
       shinyjs::reset("power")
       shinyjs::reset("sl")
       shinyjs::reset("sexdiv")
@@ -116,7 +124,12 @@ function(input, output, session){
                             easyClose = TRUE, footer = modalButton("cancel")))
       return(list(samplesize = "", actPower = ""))
     }
-    eff_size <- abs(input$diff/input$std)
+    sdp <- sd_planning(input$std, input$sd_source %||% "large", input$n_pilot, input$sd_conf)
+    if (is.character(sdp)) {
+      showModal(modalDialog(title = "Invalid standard deviation", sdp, easyClose = TRUE, footer = modalButton("cancel")))
+      return(list(samplesize = "", actPower = ""))
+    }
+    eff_size <- abs(input$diff/sdp$used)
     sex <- isTRUE(input$sex)
     interaction <- sex && isTRUE(input$sex_int)
     runs <- as.numeric(input$number_runs)
@@ -137,7 +150,7 @@ function(input, output, session){
     }
     list(samplesize = res$n, actPower = paste0(format(round(res$actual_power*100, 2), nsmall = 2), " %"),
          n_unbalanced = res$n_unbalanced, df = res$df, sex = sex, interaction = interaction, runs = runs,
-         effects = effects, G = G, k = k, j = num.group.comp, method = input$method)
+         effects = effects, G = G, k = k, j = num.group.comp, method = input$method, sdp = sdp)
   })
 
   observeEvent(input$start, {
@@ -154,6 +167,11 @@ function(input, output, session){
     if(out$samplesize != "" && out$effects){
       details <- paste0("<p> Number of groups: ", out$k, " (", out$G, " strata, each with a treated and a control group); total: ",
                         out$k * out$samplesize, " subjects.</p>")
+    }
+    if(out$samplesize != "" && identical(out$sdp$source, "pilot")){
+      details <- paste0(details, "<p> Standard deviation used: ", sd_shown(out$sdp), " (", out$sdp$conf,
+                        "% upper confidence bound of the SD of ", format(out$sdp$s), " from a pilot experiment with ",
+                        out$sdp$n_pilot, " animals).</p>")
     }
     if(out$samplesize != "" && (out$sex || out$runs > 1)){
       alloc <- c(if(out$sex) paste0(out$samplesize/2, " per sex"),
@@ -175,8 +193,7 @@ function(input, output, session){
 
   output$eff_size <- renderUI({
     req(input$diff, input$std)
-    effsize <- abs(round(input$diff/input$std, 3))
-    HTML(paste("<p> Effect size: ", effsize, " </p>"))
+    sd_info_html(sd_planning(input$std, input$sd_source %||% "large", input$n_pilot, input$sd_conf), input$diff)
   })
   
   generated_text <- reactive({
@@ -188,7 +205,7 @@ function(input, output, session){
     if (identical(out$samplesize, "")) return(NULL)
     compute_statement(list(sl = as.numeric(isolate(input$sl)), m = as.numeric(isolate(input$number_outcomes)),
                            method = out$method, k = out$k, j = out$j, effects = out$effects, G = out$G,
-                           power = isolate(input$power), diff = isolate(input$diff), std = isolate(input$std),
+                           power = isolate(input$power), diff = isolate(input$diff), std = out$sdp$used, sdp = out$sdp,
                            name = name, unit = unit, n = out$samplesize, sex = out$sex,
                            interaction = out$interaction, runs = out$runs, df = out$df),
                       input$statement_style %||% 1)

@@ -62,13 +62,14 @@ input <- sidebarPanel(class="well",
                )
     )
   ),
-  fluidRow(
-    column(width = 6, offset = 0,
-           div(id="sd",
-               numericInput("std", HTML("Standard deviation within groups:"), 2, min=0)
-           )
-    ), 
-    column(width=3, align="right", offset=0,uiOutput("eff_size"))
+  div(id="sd",
+    fluidRow(
+      column(width = 6, offset = 0,
+             numericInput("std", HTML("Standard deviation within groups:"), 2, min=0)
+      ),
+      column(width = 6, offset = 0, uiOutput("eff_size"))
+    ),
+    sd_source_ui()
   ),
   fluidRow(
     column(width = 6, offset = 0,
