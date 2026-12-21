@@ -98,6 +98,10 @@ navigation bar and as browser favicon (`app/www`).
 | `app/design_assistant.R` | Design assistant: tab UI and server module |
 | `app/qmd_export.R` | Design assistant: analysis notebook and sample size notebook (.qmd), data template (CSV) |
 | `app/statements.R` | Helpers for the generated statements (Compute tab and design assistant) |
+| `app/precision_functions.R` | Precision tab: sample size for estimating group means (confidence interval half-width; assurance or expected half-width; SD known or from a pilot) or standard deviations; statements |
+| `app/precision.R` | Precision tab: UI and server module |
+| `app/precision_export.R` | Precision tab: sample size notebook and analysis notebook |
+| `validation/check_precision.R` | Precision tab: simulation checks, Examples 12 and 13, notebooks (output in `precision_output.txt`) |
 | `launcher/` | Local start scripts, desktop shortcut creators and icons (see above) |
 | `validation/check_against_v1.R` | Compares closed-form power with the GINGER 1 simulated table (needs the v1 `simulated_data.csv`) and Dunnett critical values with `mvtnorm` |
 | `validation/simulate_covariates.R` | Monte Carlo check of the formulae with data containing sex and run effects |

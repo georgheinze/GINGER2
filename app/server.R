@@ -6,6 +6,7 @@ function(input, output, session){
   ## design assistant tab; settings can be transferred to the Compute tab
   pending_j <- reactiveVal(NULL)
   da <- designServer("design")
+  pr <- precisionServer("precision")
   observeEvent(da$transfer(), {
     t <- da$transfer()
     pending_j(if (t$method == "Bonferroni") t$j else NULL)
@@ -63,6 +64,9 @@ function(input, output, session){
       updateNavbarPage(session, "navbar", "technical")
     })
   
+  observeEvent(input$link_precision, {
+      updateNavbarPage(session, "navbar", "precision")
+  })
   observeEvent(input$link_help, {
       updateNavbarPage(session, "navbar", "help")
     })

@@ -1,5 +1,6 @@
 ## inputs for the source of the standard deviation (Compute tab and design assistant)
-sd_source_ui <- function(ns = shiny::NS(NULL)) {
+sd_source_ui <- function(ns = shiny::NS(NULL),
+                         help = "The sample size is chosen such that the expected power, i.e., the power averaged over the uncertainty of the SD estimate (chi-squared distribution with number of animals - 1 degrees of freedom), reaches the desired power.") {
   tagList(
     prettyRadioButtons(ns("sd_source"), "Source of the standard deviation:",
                        choices = c("This SD is from a previous large-sample study" = "large",
@@ -9,7 +10,7 @@ sd_source_ui <- function(ns = shiny::NS(NULL)) {
       fluidRow(
         column(6, numericInput(ns("n_pilot"), "Number of animals in the pilot experiment:", 10, min = 2, step = 1))
       ),
-      helpText("The sample size is chosen such that the expected power, i.e., the power averaged over the uncertainty of the SD estimate (chi-squared distribution with number of animals - 1 degrees of freedom), reaches the desired power.")
+      helpText(help)
     )
   )
 }

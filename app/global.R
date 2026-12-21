@@ -12,6 +12,9 @@ source("statements.R")         # helpers for the generated statements
 source("design_functions.R")   # design assistant: contrasts, max-t critical values
 source("design_assistant.R")   # design assistant: tab UI and server module
 source("qmd_export.R")         # design assistant: analysis notebook and data template
+source("precision_functions.R")   # Precision tab: sample size for estimation
+source("precision.R")             # Precision tab: UI and server module
+source("precision_export.R")      # Precision tab: notebooks
 
 methods.num <- c("Tukey", "Dunnett", "Bonferroni", "None")
 groups.num <- 2:20

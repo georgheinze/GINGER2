@@ -201,7 +201,7 @@ body > .container-fluid {
 	padding: 0;
 }
 
-.tab-pane[data-value='compute'], .tab-pane[data-value='design']{
+.tab-pane[data-value='compute'], .tab-pane[data-value='design'], .tab-pane[data-value='precision']{
 	padding: 15px;
 	padding-top: 100px;
 }
@@ -287,11 +287,16 @@ a {
 }
 
  .box {
-     width:75%;
+     width:90%;
      overflow: hidden;
      margin: 0 auto;
      position: relative;
      top: 20px;
      min-height: 400px;
  }
- .inner {float: left;height: 300px; width: 21%;margin: 2%; background-color: white;box-shadow: 5px 10px 30px #D3D3D3;}
+ .inner {float: left;height: 330px; width: 17%;margin: 1.5%; background-color: white;box-shadow: 5px 10px 30px #D3D3D3;}
+
+/* examples: table of contents and anchors below the fixed navigation bar */
+.example-anchor { scroll-margin-top: 90px; }
+.toc-examples { margin: 10px 0 25px 0; }
+.toc-examples li { margin: 3px 0; }

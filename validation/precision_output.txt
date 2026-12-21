@@ -1,0 +1,20 @@
+1. Confidence intervals for group means (20000 simulations each)
+   G = 4, pooled SD, SD known: n = 20, assurance 0.9379 (simulated 0.9389), expected half-width 17.756 (simulated 17.747)
+   G = 4, own SD, SD known: n = 24, assurance 0.9049 (simulated 0.9051), expected half-width 16.708 (simulated 16.701)
+   G = 4, pooled SD, SD from pilot of 10: n = 35, assurance 0.9071 (simulated 0.9065), expected half-width 14.604 (simulated 14.612)
+   G = 2, own SD, SD from pilot of 10: n = 37, assurance 0.9011 (simulated 0.9020), expected half-width 14.493 (simulated 14.514)
+
+2. Precision of a standard deviation
+   G = 2, pooled SD, r = 20%: n = 18 (df 34), probability 0.9018 (simulated 0.9008)
+   G = 2, own SD, r = 20%: n = 35 (df 34), probability 0.9018 (simulated 0.9013)
+   G = 4, pooled SD, r = 10%: n = 35 (df 136), probability 0.9011 (simulated 0.9005)
+
+3. Examples 12 and 13
+   Example 12: n = 20 (assurance 0.9379; n - 1: 0.8766), expected criterion n = 16, own SD n = 24, pilot n = 35
+   Example 13: n = 18 (probability 0.9018; n - 1: 0.8913), groupwise n = 35, CI formulation n = 36, r = 30% n = 9
+
+4. Notebooks
+   sample size notebook (heart rate): n = 20 (app 20), same statement: TRUE
+   analysis notebook (heart rate): example data TRUE (80 rows); real data TRUE, pooled SD 36.555 (direct: TRUE), 4 groups
+   sample size notebook (anxiety score): n = 18 (app 18), same statement: TRUE
+   analysis notebook (anxiety score): example data TRUE (36 rows); real data TRUE, pooled SD 37.471 (direct: TRUE), 2 groups

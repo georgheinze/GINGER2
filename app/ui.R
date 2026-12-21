@@ -19,6 +19,7 @@ bootstrapPage(includeCSS("www/style.css"),
                home,
                compute,
                designUI("design"),
+               precisionUI("precision"),
                technical,
                help
     ) #end navpage

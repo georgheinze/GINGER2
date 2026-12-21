@@ -2,10 +2,30 @@
 
 <p>
 In experiments it is often investigated whether there is a difference in means of an outcome variable between two different groups. If an experiment is conducted with more than two groups, usually ANOVA is conducted, in which first a global test of any difference between groups is performed. In a multifactor experiment, one can then test for interactions between effects and for main effects. If interactions exist (which is most often assumed), the ultimate question is if there are differences between the individual experimental groups defined by different combinations of factor levels. Therefore, the experiment should be planned in order to have sufficient power to detect the smallest biologically relevant effect between any two experimental groups, even if more than two groups were included in the experiment. 
-On this page eleven examples of sample size calculations are explained. Example 4 shows how to account for the uncertainty of a standard deviation estimated in a small pilot experiment, Examples 6 and 7 show how to account for sex and for replication runs of the experiment, Example 8 shows how to compare treatment effects between strata, and Examples 9 to 11 show how to use the design assistant for families of different comparisons, for three factors, and with both sexes and replication runs. The statement generator offers four styles with the same information: (1) protocol, one paragraph; (2) protocol, list; (3) compact, for word-limited forms; (4) methods section of a paper, in past tense. The examples show style 1. 
+On this page thirteen examples of sample size calculations are explained. Example 4 shows how to account for the uncertainty of a standard deviation estimated in a small pilot experiment, Examples 6 and 7 show how to account for sex and for replication runs of the experiment, Example 8 shows how to compare treatment effects between strata, and Examples 9 to 11 show how to use the design assistant for families of different comparisons, for three factors, and with both sexes and replication runs, and Examples 12 and 13 show how to plan descriptive experiments that estimate group means or a standard deviation with a desired precision (Precision tab). The statement generator offers four styles with the same information: (1) protocol, one paragraph; (2) protocol, list; (3) compact, for word-limited forms; (4) methods section of a paper, in past tense. The examples show style 1. 
 </p>
 
-<div class="title2"> <h2> 1.	<b>VERY BASIC</b>: Calculate sample size to compare two groups </h2> </div>
+<div class="toc-examples">
+<h4>Contents</h4>
+<ol>
+  <li><a href="#example1">VERY BASIC: Calculate sample size to compare two groups</a></li>
+  <li><a href="#example2">BASIC: Calculate Tukey-corrected sample size for 3 pairwise comparisons with 1 outcome variable</a></li>
+  <li><a href="#example3">BASIC: Calculate Dunnett-corrected sample size for 4 comparisons to a control group with 3 outcome variables</a></li>
+  <li><a href="#example4">BASIC: Dunnett-corrected sample size as in Example 3, with a standard deviation from a pilot experiment</a></li>
+  <li><a href="#example5">ADVANCED: Calculate sample size for 4 contrasts between 4 groups with 1 outcome variable</a></li>
+  <li><a href="#example6">ADVANCED: Including both sexes, with sex as an additive covariate</a></li>
+  <li><a href="#example7">ADVANCED: Experiment performed in 3 replication runs</a></li>
+  <li><a href="#example8">ADVANCED: Comparing treatment effects between genotypes</a></li>
+  <li><a href="#example9">ADVANCED: Design assistant for a family of different comparisons</a></li>
+  <li><a href="#example10">ADVANCED: Design assistant with three factors</a></li>
+  <li><a href="#example11">ADVANCED: Design assistant with both sexes and two replication runs</a></li>
+  <li><a href="#example12">PRECISION: Estimating group means with a confidence interval of given width</a></li>
+  <li><a href="#example13">PRECISION: Estimating a standard deviation</a></li>
+</ol>
+</div>
+
+
+<div class="title2 example-anchor" id="example1"> <h2> 1.	<b>VERY BASIC</b>: Calculate sample size to compare two groups </h2> </div>
 <p>
 GINGER2 lends itself to planning simple two-group comparisons, as any other online sample size calculator. Suppose you want to design an experiment with two groups to compare tumor weight. Let the smallest biologically relevant difference be 23, and the within-group standard deviation, estimated from previous experiments, be 15.
 </p>
@@ -16,7 +36,7 @@ With the ‘Generate’ button, you can then have the app generate a sample size
 ‘With 8 animals in each of the 2 groups (16 in total), the comparison of the 2 groups (two-sample t-test), tested two-sided at a significance level of 0.05, has at least 80% power to detect a mean difference of 23 mg in the primary outcome tumor weight, assuming a within-group standard deviation of 15 mg (effect size 1.533). The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation.’
 <p>
 
-<div class="title2"> <h2> 2.	<b>BASIC</b>: Calculate Tukey-corrected sample size for 3 pairwise comparisons with 1 outcome variable </h2> </div>
+<div class="title2 example-anchor" id="example2"> <h2> 2.	<b>BASIC</b>: Calculate Tukey-corrected sample size for 3 pairwise comparisons with 1 outcome variable </h2> </div>
 <p>
 Suppose you want to plan an experiment with 3 experimental groups (e.g., three different genetic backgrounds of animals) and a single outcome variable. All three pairwise comparisons between genetic backgrounds are of interest. Suppose the outcome variable ‘tumor weight’ is measured in mg, and a difference in means of 23 mg is considered the smallest biologically relevant difference. The standard deviation within groups has been estimated from previous experiments as roughly 15 mg.
 </p>
@@ -26,7 +46,7 @@ Application of GINGER2: since all three pairwise comparisons are of interest, se
 ‘With 10 animals in each of the 3 groups (30 in total), each of the 3 pairwise comparisons between the 3 groups (Tukey's HSD correction), tested two-sided at a familywise significance level of 0.05, has at least 80% power to detect a mean difference of 23 mg in the primary outcome tumor weight, assuming a within-group standard deviation of 15 mg (effect size 1.533). The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation.’
 <p>
 
-<div class="title2"> <h2> 3.	<b>BASIC</b>: Calculate Dunnett-corrected sample size for 4 comparisons to a control group with 3 outcome variables </h2> </div>
+<div class="title2 example-anchor" id="example3"> <h2> 3.	<b>BASIC</b>: Calculate Dunnett-corrected sample size for 4 comparisons to a control group with 3 outcome variables </h2> </div>
 <p>
 Now suppose we want to perform a 5-group experiment, where 1 group serves as a control, and there are 4 further experimental groups. This should be done in three outcome variables, namely tumor weight, activity score and total weight gain. For tumor weight, assume (as above) that a difference of 23 mg should be detected at a within group standard deviation of 15. For activity score, we assume that a difference of 10 units with a standard deviation of 5 units is of interest. Lastly, for total weight gain we assume a difference of 5g at a standard deviation of 4g.
 
@@ -36,7 +56,7 @@ Initial step: determine which is the critical outcome variable based on the mini
 Application of GINGER2: Select the ‘Dunnett’ correction, specify 5 groups (4 experimental+1 control). Select 3 outcomes. Set the power to 80 per cent. Define the smallest biologically relevant difference as 5, and the standard deviation as 4. By clicking on ‘Calculate’ the program computes a necessary sample size of 19 per group. Analogously to the first example, a statement can be generated.
 <p>
 
-<div class="title2"> <h2> 4.	<b>BASIC</b>: Dunnett-corrected sample size as in Example 3, with a standard deviation from a pilot experiment </h2> </div>
+<div class="title2 example-anchor" id="example4"> <h2> 4.	<b>BASIC</b>: Dunnett-corrected sample size as in Example 3, with a standard deviation from a pilot experiment </h2> </div>
 <p>
 Consider again Example 3 (Dunnett correction, 4 experimental groups and 1 control group, 3 outcome variables, critical outcome total weight gain with a smallest biologically relevant difference of 5 g). Now the standard deviation of 4 g was not taken from previous large experiments but was estimated in a pilot experiment with only 10 animals. Such an estimate is imprecise: the true standard deviation may well be larger than 4 g, and a sample size based on 4 g as if it were the true value would then give less power than planned. GINGER2 accounts for this uncertainty by choosing the sample size such that the expected power, i.e., the power averaged over the uncertainty of the standard deviation estimate (with 10 &minus; 1 = 9 degrees of freedom), reaches the desired power. Since the effect sizes of all three outcome variables are affected by the same uncertainty factor if their standard deviations come from the same pilot experiment, total weight gain remains the critical outcome variable.
 </p>
@@ -46,7 +66,7 @@ Application of GINGER2: specify the input parameters as in Example 3 and select 
 ‘With 23 animals in each of the 5 groups (115 in total), each of the 4 comparisons of experimental groups with a control group (Dunnett's correction), tested two-sided at a familywise significance level of 0.05, divided by 3 outcome variables to 0.0167, has an expected power of at least 80% to detect a mean difference of 5 g in the primary outcome total weight gain, assuming a within-group standard deviation of 4 g (effect size 1.25). The standard deviation was estimated in a pilot experiment with 10 animals; the expected power is the power averaged over the uncertainty of this estimate (9 degrees of freedom), and the probability that the actual power is below 80% is 36%. The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation.’
 </p>
 
-<div class="title2"> <h2> 5.	<b>ADVANCED</b>: Calculate sample size for 4 contrasts between 4 groups with 1 outcome variable </h2> </div>
+<div class="title2 example-anchor" id="example5"> <h2> 5.	<b>ADVANCED</b>: Calculate sample size for 4 contrasts between 4 groups with 1 outcome variable </h2> </div>
 <p>
 In this example we use the Bonferroni correction to correct for the number of pre-specified comparisons between groups. In this example, the Tukey correction would overcorrect as it assumes all pairwise comparisons would be of interest. For example, suppose you conduct an experiment with 4 groups which consist of combinations of genotype (wildtype or mutation) and treatment (experimental or control). You are interested in comparing tumor weight between the following pairs of groups: </p>
 <ul>
@@ -63,7 +83,7 @@ but you don’t pay attention to comparing wildtype-experimental vs. mutation-co
 Application of GINGER2: Select 'Bonferroni' as the multiplicity correction method, and specify the number of comparisons as 4. Furthermore, set the number of groups to 4, and the number of outcomes to 1, specify 80% power, the smallest biologically relevant difference as 23 and the standard deviation as 15. The app will calculate a sample size of 11 per group. (Note that with the Tukey correction applied to all 6 pairwise comparisons between 4 groups, the same number of 11 would result. However, the actual power with the 4-contrast Bonferroni correction is slightly higher at 83.07%.)
 </p>
 
-<div class="title2"> <h2> 6.	<b>ADVANCED</b>: Including both sexes, with sex as an additive covariate </h2> </div>
+<div class="title2 example-anchor" id="example6"> <h2> 6.	<b>ADVANCED</b>: Including both sexes, with sex as an additive covariate </h2> </div>
 <p>
 Consider again Example 2 (3 genetic backgrounds, all pairwise comparisons, tumor weight, smallest biologically relevant difference 23 mg, standard deviation 15 mg), but now animals of both sexes should be used, and sex will be included as a covariate in the analysis. At the planning stage, it is assumed that sex acts additively, i.e., the group differences are the same in males and females. The standard deviation to be specified is the residual standard deviation within group and sex, e.g. estimated from previous single-sex experiments. Note that this standard deviation is typically smaller than a standard deviation computed from mixed-sex data that ignores sex.
 </p>
@@ -74,7 +94,7 @@ The ‘Generate’ button now produces the following text: <br>
 ‘With 10 animals in each of the 3 groups (30 in total), each of the 3 pairwise comparisons between the 3 groups (Tukey's HSD correction), tested two-sided at a familywise significance level of 0.05, has at least 80% power to detect a mean difference of 23 mg in the primary outcome tumor weight, assuming a residual standard deviation within group and sex of 15 mg (effect size 1.533). The calculation assumes analysis by a linear model with group and sex as an additive effect (26 error degrees of freedom), with a balanced allocation of 5 animals of each sex in each group. The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation.’
 </p>
 
-<div class="title2"> <h2> 7.	<b>ADVANCED</b>: Experiment performed in 3 replication runs </h2> </div>
+<div class="title2 example-anchor" id="example7"> <h2> 7.	<b>ADVANCED</b>: Experiment performed in 3 replication runs </h2> </div>
 <p>
 Consider again Example 3 (Dunnett correction, 4 experimental groups and 1 control group, 3 outcome variables, critical outcome total weight gain with a smallest relevant difference of 5 g and a standard deviation of 4 g). To protect against environmental confounding, the whole experiment will be performed in 3 replication runs, and each run will contain all 5 groups. Replication run will be included as an additive factor in the analysis. The standard deviation to be specified is the residual standard deviation within group and run.
 </p>
@@ -86,7 +106,7 @@ The ‘Generate’ button (with ‘total weight gain’ and ‘g’ as name and 
 ‘With 21 animals in each of the 5 groups (105 in total), each of the 4 comparisons of experimental groups with a control group (Dunnett's correction), tested two-sided at a familywise significance level of 0.05, divided by 3 outcome variables to 0.0167, has at least 80% power to detect a mean difference of 5 g in the primary outcome total weight gain, assuming a residual standard deviation within group and replication run of 4 g (effect size 1.25). The calculation assumes analysis by a linear model with group and replication run (3 runs) as an additive effect (98 error degrees of freedom), with a balanced allocation of 7 animals per run in each group. The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation.’
 </p>
 
-<div class="title2"> <h2> 8.	<b>ADVANCED</b>: Comparing treatment effects between genotypes </h2> </div>
+<div class="title2 example-anchor" id="example8"> <h2> 8.	<b>ADVANCED</b>: Comparing treatment effects between genotypes </h2> </div>
 <p>
 Suppose a treatment is tested in three genotypes (wildtype and two knockout lines). In each genotype, one group of animals receives the treatment and one group receives the vehicle, giving 6 groups in total. The primary question is not whether treated and vehicle groups differ, but whether the treatment effect (mean tumor weight under treatment minus mean tumor weight under vehicle) differs between the genotypes. All three pairwise comparisons of the treatment effects are of interest (wildtype vs. knockout 1, wildtype vs. knockout 2, knockout 1 vs. knockout 2). A difference of 23 mg between the treatment effects of two genotypes is considered the smallest biologically relevant difference, and the within-group standard deviation is 15 mg.
 
@@ -100,7 +120,7 @@ The ‘Generate’ button produces the following text: <br>
 ‘With 18 animals in each of the 6 groups (3 strata, each with a treated and a control group; 108 in total), each of the 3 pairwise comparisons of the treatment effects (treated minus control) of the 3 strata (Tukey's HSD correction), tested two-sided at a familywise significance level of 0.05, has at least 80% power to detect a difference between treatment effects of 23 mg in the primary outcome tumor weight, assuming a within-group standard deviation of 15 mg (effect size 1.533). The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation.’
 </p>
 
-<div class="title2"> <h2> 9.	<b>ADVANCED</b>: Design assistant for a family of different comparisons </h2> </div>
+<div class="title2 example-anchor" id="example9"> <h2> 9.	<b>ADVANCED</b>: Design assistant for a family of different comparisons </h2> </div>
 <p>
 Consider again the three genotypes of Example 8 (wildtype WT and two knockout lines KO1 and KO2), each with a group receiving the treatment (drug) and a group receiving the vehicle. Now two questions are of interest. First, does the drug work in each genotype, i.e. drug vs. vehicle within WT, within KO1 and within KO2, with a smallest relevant difference of 23 mg? Second, does the drug effect in each knockout line differ from the drug effect in the wildtype, with a smallest relevant difference between treatment effects of 30 mg? All 5 comparisons form one family with a familywise error rate of 0.05, and the within-group standard deviation is 15 mg. Such a family, which mixes comparisons of groups and comparisons of treatment effects, cannot be specified in the Compute tab, but in the Design assistant tab.
 </p>
@@ -120,7 +140,7 @@ The ‘Generate’ button produces the following text: <br>
 ‘A 2 × 3 factorial design (Treatment: vehicle, drug; Genotype: WT, KO1, KO2) with 12 animals in each of the 6 groups (72 in total) gives at least 80% power for each of 5 pre-specified comparisons of the primary outcome tumor weight, tested two-sided at a familywise significance level of 0.05 with the maximum-t method (multivariate t distribution): (1–3) drug vs. vehicle within each level of Genotype (WT, KO1, KO2), with a smallest biologically relevant difference of 23 mg; (4–5) the drug effect (drug minus vehicle) in KO1 and in KO2 vs. that in WT (Genotype), with a smallest biologically relevant difference of 30 mg. The calculation assumes analysis by a linear model with Treatment, Genotype and their interaction (66 error degrees of freedom) and a residual standard deviation of 15 mg within groups. The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation.’
 </p>
 
-<div class="title2"> <h2> 10.	<b>ADVANCED</b>: Design assistant with three factors </h2> </div>
+<div class="title2 example-anchor" id="example10"> <h2> 10.	<b>ADVANCED</b>: Design assistant with three factors </h2> </div>
 <p>
 A drug is tested at two doses (low dose, high dose) against vehicle in wildtype (WT) and knockout (KO) mice of two ages (young, old), giving 3 × 2 × 2 = 12 groups. The question is whether each dose differs from vehicle within each combination of genotype and age: 2 doses × 4 combinations = 8 comparisons, which form one family with a familywise error rate of 0.05. The smallest biologically relevant difference in tumor weight is 23 mg, and the within-group standard deviation is 15 mg.
 </p>
@@ -138,7 +158,7 @@ The ‘Generate’ button produces the following text (style 1): <br>
 ‘A 3 × 2 × 2 factorial design (Treatment: vehicle, low dose, high dose; Genotype: WT, KO; Age: young, old) with 12 animals in each of the 12 groups (144 in total) gives at least 80% power for each of 8 pre-specified comparisons of the primary outcome tumor weight, tested two-sided at a familywise significance level of 0.05 with the maximum-t method (multivariate t distribution): (1–8) each of low dose and high dose vs. vehicle within each of the 4 combinations of Genotype and Age, with a smallest biologically relevant difference of 23 mg. The calculation assumes analysis by a linear model with Treatment, Genotype, Age and all their interactions (132 error degrees of freedom) and a residual standard deviation of 15 mg within groups. The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation.’
 </p>
 
-<div class="title2"> <h2> 11.	<b>ADVANCED</b>: Design assistant with both sexes and two replication runs </h2> </div>
+<div class="title2 example-anchor" id="example11"> <h2> 11.	<b>ADVANCED</b>: Design assistant with both sexes and two replication runs </h2> </div>
 <p>
 A drug is compared with vehicle in wildtype (WT) and knockout (KO) mice, giving 2 × 2 = 4 groups. The family consists of drug vs. vehicle within WT and within KO (smallest relevant difference 23 mg) and the comparison of the drug effect in KO with that in WT (smallest relevant difference between treatment effects 30 mg). Animals of both sexes are used, sex is an additive covariate in the analysis, and the experiment is performed in 2 replication runs. The standard deviation to be specified is the residual standard deviation within group, sex and run, here 15 mg.
 </p>
@@ -147,4 +167,22 @@ Application of GINGER2, in the ‘Design assistant’ tab: specify the factors �
 
 The ‘Generate’ button produces the following text (style 1): <br>
 ‘A 2 × 2 factorial design (Treatment: vehicle, drug; Genotype: WT, KO) with 12 animals in each of the 4 groups (48 in total) gives at least 80% power for each of 3 pre-specified comparisons of the primary outcome tumor weight, tested two-sided at a familywise significance level of 0.05 with the maximum-t method (multivariate t distribution): (1–2) drug vs. vehicle within each level of Genotype (WT, KO), with a smallest biologically relevant difference of 23 mg; (3) the drug effect (drug minus vehicle) in KO vs. that in WT (Genotype), with a smallest biologically relevant difference of 30 mg. The calculation assumes analysis by a linear model with Treatment, Genotype and their interaction, plus sex and replication run (2 runs) as additive effects (42 error degrees of freedom), a balanced allocation of 3 animals of each sex per run in each group and a residual standard deviation of 15 mg within group, sex and replication run. The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation.’
+</p>
+
+<div class="title2 example-anchor" id="example12"> <h2> 12.	<b>PRECISION</b>: Estimating group means with a confidence interval of given width </h2> </div>
+<p>
+A new knockout line is to be characterized. The aim is descriptive: the mean resting heart rate should be estimated in females and males of the wildtype (WT) and the knockout (KO) line, i.e., in 4 groups, each with a 95% confidence interval. No group comparisons are planned. The confidence intervals should have a half-width of at most 20 bpm. From a large previous study, the within-group standard deviation of the heart rate is known to be about 40 bpm.
+</p>
+<p>
+Application of GINGER2, in the ‘Precision’ tab: specify the factors ‘Sex’ (‘female, male’) and ‘Genotype’ (‘WT, KO’), choose ‘The mean in each group (confidence interval)’, a confidence level of 95%, and the pooled SD of all groups (the analysis is a linear model with one mean per group). Enter 20 as the target half-width (absolute value) and 40 as the standard deviation (from a previous large-sample study). With the default criterion ‘Assurance’ and a probability of 90%, clicking on ‘Calculate’ yields 20 animals per group (80 in total). The half-width of each confidence interval will be at most 20 bpm with a probability of 93.8% (with 19 animals per group: 87.7%); the expected half-width is 17.76 bpm. The ‘Generate’ button produces the following text: <br>
+‘With 20 animals in each of the 4 groups (80 in total) of a 2 × 2 factorial design (Sex: female, male; Genotype: WT, KO), the 95% confidence interval for the mean heart rate in each group, based on the pooled standard deviation of all groups (linear model with one mean per group, 76 degrees of freedom), has a half-width of at most 20 bpm with a probability of at least 90% (assurance; achieved: 93.8%), assuming a within-group standard deviation of 40 bpm. The calculation assumes normally distributed data. The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation.’ <br>
+With the criterion ‘Expected half-width’, 16 animals per group suffice, but then the half-width exceeds the target with a probability of almost 50%. If each interval should use only the standard deviation of its own group (e.g. because the variability may differ between sexes), 24 animals per group are needed. If the standard deviation of 40 bpm was estimated in a pilot experiment with only 10 animals, 35 animals per group are needed to keep the assurance of 90%.
+</p>
+
+<div class="title2 example-anchor" id="example13"> <h2> 13.	<b>PRECISION</b>: Estimating a standard deviation </h2> </div>
+<p>
+A new behavioral test yields an anxiety score. Before the test is used in comparative experiments, its variability should be estimated in an exploratory experiment with female and male animals, because the standard deviation is needed for future sample size calculations. The estimated within-group standard deviation, pooled over both sexes, should be within ±20% of the true standard deviation with a probability of 90%. No assumption about the size of the standard deviation is needed for this calculation.
+</p>
+<p>
+Application of GINGER2, in the ‘Precision’ tab: specify one factor ‘Sex’ (‘female, male’), choose ‘The standard deviation’, ‘Common (pooled) standard deviation of all groups’, and the precision requirement ‘The estimate is within ±r of the true SD with a given probability’ with r = 20% and a probability of 90%. Clicking on ‘Calculate’ yields 18 animals per group (36 in total, 34 degrees of freedom for the pooled standard deviation); the achieved probability is 90.2% (with 17 animals per group: 89.1%). The 95% confidence interval for the standard deviation will then range from 0.81 to 1.31 times the estimate. If the standard deviation should be estimated separately for each sex with the same precision, 35 animals per group are needed. With the alternative requirement that the 95% confidence interval for the pooled standard deviation deviates by at most 20% from the estimate, 36 animals per group are needed (confidence interval from 0.86 to 1.20 times the estimate); with a relative precision of ±30% (probability formulation), 9 animals per group suffice. Note that the precision of a standard deviation estimate relies more strongly on normally distributed data than the precision of a mean.
 </p>

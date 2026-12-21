@@ -144,6 +144,21 @@ The Design assistant tab computes sample sizes for a family of comparisons in a 
   <li><p><b>Validation.</b> For families with Tukey or Dunnett structure, the assistant reproduces the sample sizes of the Compute tab. For Example 9, a Monte Carlo simulation with 400,000 samples gave a familywise error rate of 0.0502 under the global null hypothesis, and the simulated power of the comparisons agreed with the computed power within simulation error.</p></li>
 </ul>
 
+<div class="title2"> <h2>  Precision (descriptive experiments) </h2> </div>
+
+<p>The &lsquo;Precision&rsquo; tab plans descriptive or exploratory experiments, whose aim is to estimate the mean or the standard deviation of a normally distributed outcome in each of \(G\) groups (combinations of factor levels) with \(n\) animals each, rather than to test differences between groups.</p>
+<ul>
+  <li><p><b>Confidence interval for a group mean.</b> The interval is \(\bar y \pm t_{1-\alpha/2,\,\nu}\, s/\sqrt{n}\), where \(s\) is the pooled standard deviation of all groups (linear model with one mean per group, \(\nu = G(n-1)\)) or the standard deviation of the respective group (\(\nu = n-1\)). Since \(s\) is random, the half-width is random as well. Two criteria for the target half-width \(w\) are offered. <i>Assurance</i> (default): the probability that the half-width is at most \(w\) is at least \(\gamma\) (default 90%); with a known standard deviation \(\sigma\), this probability is
+  \[ P\Big(\chi^2_\nu \le \frac{\nu\, n\, w^2}{t^2_{1-\alpha/2,\nu}\,\sigma^2}\Big). \]
+  <i>Expected half-width</i>: \(t_{1-\alpha/2,\nu}\, c_4(\nu)\,\sigma/\sqrt{n} \le w\), with \(c_4(\nu) = \sqrt{2/\nu}\,\Gamma((\nu+1)/2)/\Gamma(\nu/2) = E(s)/\sigma\). The target half-width can be given in units of the outcome, as a multiple of \(\sigma\), or as a percentage of an assumed mean.</p></li>
+  <li><p><b>Standard deviation from a pilot experiment.</b> If \(\sigma\) is replaced by an estimate \(s_p\) from a pilot experiment with \(n_p\) animals (\(\nu_p = n_p - 1\)), the ratio of the two independent variance estimates follows an F distribution, \(s^2/s_p^2 \sim F_{\nu,\nu_p}\), and the assurance is exactly \(P\big(F_{\nu,\nu_p} \le n w^2/(t^2_{1-\alpha/2,\nu}\, s_p^2)\big)\). For the expected half-width, \(E(\sigma) = s_p\sqrt{\nu_p/2}\;\Gamma((\nu_p-1)/2)/\Gamma(\nu_p/2)\) is used (confidence distribution of \(\sigma\), as in the power calculations; requires \(n_p \ge 3\)).</p></li>
+  <li><p><b>Precision of a standard deviation.</b> With \(\nu\,s^2/\sigma^2 \sim \chi^2_\nu\) (\(\nu = n-1\) for the standard deviation of each group, \(\nu = G(n-1)\) for the pooled standard deviation), the probability that the estimate is within \(\pm r\) of the true standard deviation is
+  \[ P\big(|s/\sigma - 1| \le r\big) = P\big(\nu(1-r)^2 \le \chi^2_\nu \le \nu(1+r)^2\big), \]
+  which does not depend on \(\sigma\). The sample size is the smallest \(n\) for which this probability is at least \(\gamma\) (default). Alternatively, the \((1-\alpha)\) confidence interval for \(\sigma\), \(\big[s\sqrt{\nu/\chi^2_{\nu,1-\alpha/2}},\; s\sqrt{\nu/\chi^2_{\nu,\alpha/2}}\big]\), should deviate from the estimate by at most \(r\) on both sides; as the limits relative to \(s\) depend only on \(\nu\), this gives \(n\) directly. The precision of a standard deviation depends more strongly on the normality assumption than that of a mean: with heavier tails than the normal distribution, the precision is lower than calculated.</p></li>
+  <li><p><b>Scope.</b> The probabilities refer to each group (or to the pooled estimate); no simultaneous coverage over the groups is guaranteed. Sex and replication runs are not covered: in descriptive experiments, sex is usually a factor whose levels define groups (e.g. &lsquo;Sex: female, male&rsquo;).</p></li>
+  <li><p><b>Notebooks.</b> As in the design assistant, a notebook reproducing the sample size calculation (with all four statement styles), an analysis notebook (group means and standard deviations with confidence intervals, pooled standard deviation, achieved versus planned precision, plot), and a data template can be downloaded.</p></li>
+</ul>
+
 <div class="title2"> <h2>  Shiny application </h2> </div>
 
 <p> The shiny application serves as an interface to these computations. </p>
