@@ -7,10 +7,9 @@ sd_source_ui <- function(ns = shiny::NS(NULL)) {
                        selected = "large", shape = "round", fill = TRUE),
     conditionalPanel("input.sd_source == 'pilot'", ns = ns,
       fluidRow(
-        column(6, numericInput(ns("n_pilot"), "Number of animals in the pilot experiment:", 10, min = 2, step = 1)),
-        column(6, numericInput(ns("sd_conf"), "Upper confidence bound of the SD (%):", 90, min = 50, max = 99.9, step = 5))
+        column(6, numericInput(ns("n_pilot"), "Number of animals in the pilot experiment:", 10, min = 2, step = 1))
       ),
-      helpText("The calculation uses the one-sided upper confidence bound of the SD, based on the chi-squared distribution with (number of animals - 1) degrees of freedom.")
+      helpText("The sample size is chosen such that the expected power, i.e., the power averaged over the uncertainty of the SD estimate (chi-squared distribution with number of animals - 1 degrees of freedom), reaches the desired power.")
     )
   )
 }
@@ -18,10 +17,9 @@ sd_source_ui <- function(ns = shiny::NS(NULL)) {
 ## text shown below the SD: SD used for the calculation and effect size
 sd_info_html <- function(sdp, diff = NULL, label = "Effect size") {
   if (is.character(sdp)) return(HTML(paste0("<p style='color:#a94442'>", sdp, "</p>")))
-  es <- if (!is.null(diff) && !is.na(diff)) paste0("<p>", label, ": ", abs(round(diff / sdp$used, 3)), "</p>") else ""
+  es <- if (!is.null(diff) && !is.na(diff)) paste0("<p>", label, ": ", abs(round(diff / sdp$s, 3)), "</p>") else ""
   if (sdp$source != "pilot") return(HTML(es))
-  HTML(paste0("<p>SD used for the calculation: <b>", sd_shown(sdp), "</b> (", sdp$conf,
-              "% upper confidence bound, ", sdp$df, " degrees of freedom)</p>", es))
+  HTML(paste0(es, "<p>Planning by expected power over the uncertainty of the SD (", sdp$df, " degrees of freedom).</p>"))
 }
 
 ## GINGER2 design assistant: tab "Design assistant"
@@ -264,11 +262,11 @@ designServer <- function(id) {
     observeEvent(input$clear_q, { questions(list()); result(NULL) })
     ## a displayed result no longer applies when the design or the parameters change
     observeEvent(list(parsed(), input$design_type, input$cells, input$correction, input$sex, input$sex_int,
-                      input$runs, input$std, input$sd_source, input$n_pilot, input$sd_conf,
+                      input$runs, input$std, input$sd_source, input$n_pilot,
                       input$m, input$power, input$sl), result(NULL), ignoreInit = TRUE)
 
     ## standard deviation used for planning (upper confidence bound if from a pilot experiment)
-    sdp <- reactive(sd_planning(input$std, input$sd_source %||% "large", input$n_pilot, input$sd_conf))
+    sdp <- reactive(sd_planning(input$std, input$sd_source %||% "large", input$n_pilot))
     output$sd_info <- renderUI({ req(input$std); sd_info_html(sdp()) })
 
     ## current family (rebuilt from the stored questions for the current design)
@@ -301,8 +299,10 @@ designServer <- function(id) {
                         Difference = fam$delta, `Sum of squared coefficients` = round(rowSums(fam$C^2), 3),
                         check.names = FALSE)
       if (!is.null(res) && identical(res$labels, fam$labels)) {
-        tab$`Power (%)` <- sprintf("%.2f", 100 * res$power)
-        tab$`Power (%)`[res$determining] <- paste0(tab$`Power (%)`[res$determining], " *")
+        pcol <- if (is.null(res$power_at_s)) "Power (%)" else "Expected power (%)"
+        tab[[pcol]] <- sprintf("%.2f", 100 * res$power)
+        tab[[pcol]][res$determining] <- paste0(tab[[pcol]][res$determining], " *")
+        if (!is.null(res$power_at_s)) tab$`Power if SD = s (%)` <- sprintf("%.2f", 100 * res$power_at_s)
       }
       tab
     }, striped = TRUE, spacing = "xs")
@@ -318,7 +318,7 @@ designServer <- function(id) {
       if (is.null(pw) || is.na(pw) || pw <= 0 || pw >= 100) { showNotification("Please specify a power between 1 and 99 percent.", type = "error"); return() }
       sex <- isTRUE(input$sex); inter <- sex && isTRUE(input$sex_int); runs <- as.numeric(input$runs)
       r <- withProgress(message = "Computing sample size ...", value = 0.5,
-        design_n(fam, sigma = sdp_$used, power = pw / 100, alpha = sl, m = as.numeric(input$m),
+        design_n(fam, sigma = sdp_$s, nu_p = if (sdp_$source == "pilot") sdp_$df else NA, power = pw / 100, alpha = sl, m = as.numeric(input$m),
                  method = input$correction, sex = sex, interaction = inter, runs = runs,
                  factors = factors(), present = present()))
       if (is.null(r)) {
@@ -329,7 +329,7 @@ designServer <- function(id) {
       }
       r$labels <- fam$labels; r$sex <- sex; r$interaction <- inter; r$runs <- runs
       r$mapping <- main_app_mapping(fam, factors(), present(), input$correction)
-      r$settings <- list(sl = sl, std = sdp_$used, sdp = sdp_, power = pw, m = as.numeric(input$m), method = input$correction,
+      r$settings <- list(sl = sl, std = sdp_$s, sdp = sdp_, power = pw, m = as.numeric(input$m), method = input$correction,
                          delta = unique(fam$delta))
       result(r)
     })
@@ -339,15 +339,17 @@ designServer <- function(id) {
       fam <- family()
       details <- c(
         paste0("Number of groups: ", r$cells, "; total: ", r$total, " subjects."),
-        paste0("Lowest power among the comparisons: ", sprintf("%.2f", 100 * min(r$power)),
+        paste0(if (is.null(r$power_at_s)) "Lowest power" else "Lowest expected power", " among the comparisons: ", sprintf("%.2f", 100 * min(r$power)),
                " % (comparison ", r$determining, ", marked with * in the table: ", fam$labels[r$determining], ")."),
         paste0("Critical value: ", sprintf("%.4f", r$crit), " (",
                if (r$settings$method == "bonferroni") "Bonferroni" else
                if (r$settings$method == "none") "no correction for multiple testing" else if (!is.null(r$exact))
                  paste0("exact, ", r$exact$method, " structure") else "maximum-t", "); error degrees of freedom: ", r$df, "."),
-        if (r$settings$sdp$source == "pilot") paste0("Standard deviation used: ", sd_shown(r$settings$sdp), " (",
-          r$settings$sdp$conf, "% upper confidence bound of the SD of ", format(r$settings$sdp$s),
-          " from a pilot experiment with ", r$settings$sdp$n_pilot, " animals)."),
+        if (r$settings$sdp$source == "pilot") paste0("Expected power: power averaged over the uncertainty of the SD of ",
+          format(r$settings$sdp$s), " from a pilot experiment with ", r$settings$sdp$n_pilot, " animals (",
+          r$settings$sdp$df, " degrees of freedom). Lowest power if the true SD equals ", format(r$settings$sdp$s), ": ",
+          sprintf("%.2f", 100 * min(r$power_at_s)), "%. Probability that the actual power is below ", r$settings$power,
+          "% (for at least one comparison): ", sprintf("%.1f", 100 * r$prob_below), "%."),
         if (r$sex || r$runs > 1) paste0("Balanced allocation within each group: ",
           paste(c(if (r$sex) paste0(r$n / 2, " per sex"), if (r$runs > 1) paste0(r$n / r$runs, " per replication run")), collapse = ", "),
           if (r$n_unbalanced < r$n) paste0(" (without the balancing constraint, ", r$n_unbalanced, " per group would suffice)") else "", ".")

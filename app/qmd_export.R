@@ -75,10 +75,12 @@ make_qmd <- function(res, fam, questions, factors, present, settings, outcome_na
     "@@N@@" = as.character(res$n),
     "@@TOTAL@@" = as.character(res$total),
     "@@POWER@@" = as.character(settings$power),
-    "@@SD@@" = paste0(sd_shown(settings$sdp %||% list(s = settings$std, used = settings$std, source = "large")),
-                      if (nzchar(unit %||% "")) paste0(" ", unit) else "",
-                      st_sd_note(settings$sdp, unit %||% "", paren = TRUE)),
+    "@@SD@@" = paste0(format(settings$std), if (nzchar(unit %||% "")) paste0(" ", unit) else "",
+                      if (identical(settings$sdp$source, "pilot"))
+                        paste0(" (estimated in a pilot experiment with ", settings$sdp$n_pilot,
+                               " animals; expected power, averaged over the uncertainty of this estimate)") else ""),
     "@@ALPHA@@" = as.character(settings$sl),
+    "@@POWERWORD@@" = if (identical(settings$sdp$source, "pilot")) "expected power" else "power",
     "@@M@@" = as.character(settings$m),
     "@@STATEMENT@@" = stmt,
     "@@UNIT@@" = .r_string(unit %||% ""),
@@ -126,7 +128,7 @@ This notebook analyses an experiment that was planned with the GINGER2 design as
 @@QUESTIONS_MD@@
 
 - **Multiplicity correction:** @@CORRECTION_MD@@
-- **Planned sample size:** @@N@@ per group (@@TOTAL@@ in total), for @@POWER@@% power with a within-group standard deviation of @@SD@@
+- **Planned sample size:** @@N@@ per group (@@TOTAL@@ in total), for @@POWER@@% @@POWERWORD@@ with a within-group standard deviation of @@SD@@
 - **Significance level:** @@ALPHA@@ (two-sided), number of outcome variables: @@M@@
 
 @@STATEMENT@@
@@ -488,7 +490,6 @@ make_samplesize_qmd <- function(res, fam, questions, factors, present, settings,
     "@@SD@@" = format((settings$sdp %||% list(s = settings$std))$s),
     "@@SDSOURCE@@" = deparse((settings$sdp %||% list(source = "large"))$source),
     "@@NPILOT@@" = format(if (identical(settings$sdp$source, "pilot")) settings$sdp$n_pilot else 10),
-    "@@SDCONF@@" = format(if (identical(settings$sdp$source, "pilot")) settings$sdp$conf else 90),
     "@@POWER@@" = format(settings$power),
     "@@ALPHA@@" = format(settings$sl),
     "@@M@@" = format(settings$m),
@@ -552,10 +553,9 @@ questions <- @@QUESTIONS@@
 ```{r}
 #| label: assumptions
 sd_within  <- @@SD@@     # within-group (residual) standard deviation, as estimated
-sd_source  <- @@SDSOURCE@@   # "large": SD from a previous large-sample study (used as it is)
-                         # "pilot": SD from a pilot experiment; its upper confidence bound is used
+sd_source  <- @@SDSOURCE@@   # "large": SD from a previous large-sample study (taken as the true SD)
+                         # "pilot": SD from a pilot experiment; n is based on the expected power
 n_pilot    <- @@NPILOT@@      # number of animals in the pilot experiment (only for sd_source = "pilot")
-sd_conf    <- @@SDCONF@@      # confidence level (%) of the upper bound (only for sd_source = "pilot")
 relevant_differences <- @@DELTAS@@   # smallest relevant difference, one per question (see above)
 power      <- @@POWER@@     # desired power in percent (for each comparison)
 alpha      <- @@ALPHA@@   # two-sided familywise significance level
@@ -594,35 +594,44 @@ knitr::kable(data.frame(comparison = fam$labels, relevant_difference = fam$delta
                                        "Sum of squared contrast coefficients"))
 ```
 
-## Standard deviation used for planning
+## Uncertainty of the standard deviation
 
-If the standard deviation was estimated in a pilot experiment with $n$ animals, the calculation uses its
-one-sided upper confidence bound $s \sqrt{(n-1)/\chi^2_{n-1,\,1-\gamma}}$, where $\gamma$ is the
-confidence level.
+If the standard deviation $s$ was estimated in a pilot experiment with $n_p$ animals, the true standard
+deviation $\sigma$ is uncertain. Its confidence distribution is $\sigma^2 = \nu_p s^2/X$ with
+$X \sim \chi^2_{\nu_p}$ and $\nu_p = n_p - 1$. The sample size is then chosen such that the **expected
+power**, i.e., the power averaged over this distribution, reaches the target. The average is computed
+numerically over 100 quantiles of $X$. The probability that the actual power is below the target is
+reported as well.
 
 ```{r}
 #| label: sd
-sdp <- sd_planning(sd_within, sd_source, n_pilot, sd_conf)
+sdp <- sd_planning(sd_within, sd_source, n_pilot)
 if (is.character(sdp)) stop(sdp)
-sd_plan <- sdp$used
-cat("Standard deviation used for planning:", format(signif(sd_plan, 4)),
-    if (sdp$source == "pilot") paste0("(", sd_conf, "% upper confidence bound of ", sd_within,
-                                      ", pilot experiment with ", n_pilot, " animals, ", n_pilot - 1, " df)") else
-      "(from a previous large-sample study)", "\n")
+nu_p <- if (sdp$source == "pilot") sdp$df else NA
+cat(if (sdp$source == "pilot") paste0("SD ", sd_within, " from a pilot experiment with ", n_pilot,
+                                      " animals (", nu_p, " degrees of freedom): expected power is used.") else
+      paste0("SD ", sd_within, " from a previous large-sample study: taken as the true SD."), "\n")
 ```
 
 ## Sample size
 
 ```{r}
 #| label: samplesize
-res <- design_n(fam, sigma = sd_plan, power = power / 100, alpha = alpha, m = n_outcomes,
+res <- design_n(fam, sigma = sd_within, power = power / 100, alpha = alpha, m = n_outcomes,
                 method = correction, sex = sex, interaction = sex && sex_interaction, runs = runs,
-                factors = factors, present = present)
+                factors = factors, present = present, nu_p = nu_p)
 if (is.null(res)) stop("More than 1000 animals per group would be required.")
 res$sex <- sex; res$interaction <- sex && sex_interaction; res$runs <- runs
-knitr::kable(data.frame(comparison = fam$labels, power = round(100 * res$power, 2),
-                        lowest = ifelse(seq_along(res$power) == res$determining, "*", "")),
-             col.names = c("Comparison", "Power (%)", "Determines n"))
+if (is.na(nu_p)) {
+  knitr::kable(data.frame(comparison = fam$labels, power = round(100 * res$power, 2),
+                          lowest = ifelse(seq_along(res$power) == res$determining, "*", "")),
+               col.names = c("Comparison", "Power (%)", "Determines n"))
+} else {
+  knitr::kable(data.frame(comparison = fam$labels, power = round(100 * res$power, 2),
+                          power_s = round(100 * res$power_at_s, 2),
+                          lowest = ifelse(seq_along(res$power) == res$determining, "*", "")),
+               col.names = c("Comparison", "Expected power (%)", "Power if SD = s (%)", "Determines n"))
+}
 ```
 
 ```{r}
@@ -631,7 +640,10 @@ knitr::kable(data.frame(comparison = fam$labels, power = round(100 * res$power, 
 cat("- **Sample size per group:** ", res$n, " (", res$cells, " groups, ", res$total, " in total)\n", sep = "")
 if (res$n_unbalanced < res$n)
   cat("- Without the balancing constraint (sex, runs), ", res$n_unbalanced, " per group would suffice\n", sep = "")
-cat("- **Lowest power:** ", sprintf("%.2f", 100 * min(res$power)), "% (", fam$labels[res$determining], ")\n", sep = "")
+cat("- **Lowest ", if (is.na(nu_p)) "power" else "expected power", ":** ", sprintf("%.2f", 100 * min(res$power)), "% (", fam$labels[res$determining], ")\n", sep = "")
+if (!is.na(nu_p))
+  cat("- **Probability that the actual power is below ", power, "%:** ", sprintf("%.1f", 100 * res$prob_below),
+      "% (for at least one comparison)\n", sep = "")
 cat("- **Critical value:** ", sprintf("%.4f", res$crit), " (",
     switch(correction, maxt = if (is.null(res$exact)) "maximum-t method" else paste0("exact, ", res$exact$method, " structure"),
            bonferroni = "Bonferroni", none = "no multiplicity correction"),
@@ -640,7 +652,7 @@ cat("- **Critical value:** ", sprintf("%.4f", res$crit), " (",
 
 ### Power curve
 
-Lowest power among the comparisons for sample sizes around the result (the dashed line is the desired
+Lowest (expected) power among the comparisons for sample sizes around the result (the dashed line is the desired
 power; with sex or replication runs, only multiples of the balancing unit are allowed).
 
 ```{r}
@@ -652,7 +664,7 @@ nn <- seq(max(u, ceiling(res$n / 2 / u) * u), ceiling(res$n * 1.6 / u) * u, by =
 nn <- nn[ginger_df(nn, res$cells, sex, sex && sex_interaction, runs) >= 1]
 pw <- vapply(nn, function(n) {
   df <- ginger_df(n, res$cells, sex, sex && sex_interaction, runs)
-  min(family_power(n, fam, sd_plan, family_crit(fam, df, alpha / n_outcomes, correction, res$exact, precise = FALSE), df))
+  min(family_power(n, fam, sd_within, family_crit(fam, df, alpha / n_outcomes, correction, res$exact, precise = FALSE), df, nu_p))
 }, 0)
 plot(nn, 100 * pw, type = "b", pch = 19, xlab = "Animals per group", ylab = "Lowest power (%)", ylim = c(0, 100))
 abline(h = power, lty = 2); abline(v = res$n, lty = 3)
@@ -665,7 +677,7 @@ The four styles contain the same information.
 ```{r}
 #| label: statements
 #| results: asis
-settings <- list(sl = alpha, m = n_outcomes, power = power, std = sd_plan, sdp = sdp, method = correction)
+settings <- list(sl = alpha, m = n_outcomes, power = power, std = sd_within, sdp = sdp, method = correction)
 labels <- c("Style 1: protocol, one paragraph", "Style 2: protocol, list",
             "Style 3: compact (word-limited forms)", "Style 4: methods section (past tense)")
 ## special characters as HTML entities, so that they are shown correctly in any locale

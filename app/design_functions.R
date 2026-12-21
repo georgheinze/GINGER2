@@ -180,17 +180,20 @@ family_crit <- function(fam, df, alpha, method = c("maxt", "bonferroni", "none")
 ## ---------------------------------------------------------------------------
 ## power and sample size
 
-family_power <- function(n, fam, sigma, crit, df) {
+## power of each contrast; nu_p: degrees of freedom of a pilot SD -> expected power
+family_power <- function(n, fam, sigma, crit, df, nu_p = NA) {
   v <- rowSums(fam$C^2)
   ncp <- abs(fam$delta) / sigma * sqrt(n / v)
-  suppressWarnings(pt(crit, df, ncp, lower.tail = FALSE) + pt(-crit, df, ncp))
+  if (is.na(nu_p)) t_power(crit, df, ncp) else t_power_expected(crit, df, ncp, nu_p)
 }
 
 ## smallest n per cell with power >= target for every contrast
 ## factors/present: used to detect Tukey/Dunnett structure (exact critical values)
+## nu_p: degrees of freedom of an SD from a pilot experiment (n_pilot - 1); if given,
+## the expected power over the confidence distribution of the SD is used
 design_n <- function(fam, sigma, power, alpha = 0.05, m = 1, method = "maxt",
                      sex = FALSE, interaction = FALSE, runs = 1, n_min = 3, n_max = 1000,
-                     factors = NULL, present = NULL) {
+                     factors = NULL, present = NULL, nu_p = NA) {
   ncell <- ncol(fam$C)
   a <- alpha / m
   dfun <- function(n) ginger_df(n, ncell, sex, interaction, runs)   # cells play the role of groups
@@ -214,7 +217,7 @@ design_n <- function(fam, sigma, power, alpha = 0.05, m = 1, method = "maxt",
   }
   pmin_n <- function(n, cr = NULL) {
     df <- dfun(n); if (df < 1) return(0)
-    min(family_power(n, fam, sigma, if (is.null(cr)) crit(df) else cr(df), df))
+    min(family_power(n, fam, sigma, if (is.null(cr)) crit(df) else cr(df), df, nu_p))
   }
   n0 <- n_min; while (dfun(n0) < 1) n0 <- n0 + 1
   bisect <- function(f) {
@@ -244,10 +247,16 @@ design_n <- function(fam, sigma, power, alpha = 0.05, m = 1, method = "maxt",
   u <- balance_unit(sex, runs)
   n <- u * ceiling(n_raw / u)
   df <- dfun(n); cr <- crit_p(df)
-  pw <- family_power(n, fam, sigma, cr, df)
-  list(n = n, n_unbalanced = n_raw, unit = u, df = df, crit = cr, cells = ncell,
-       total = ncell * n, power = pw, determining = which.min(pw), v = rowSums(fam$C^2),
-       exact = exact)
+  pw <- family_power(n, fam, sigma, cr, df, nu_p)      # expected power if nu_p is given
+  res <- list(n = n, n_unbalanced = n_raw, unit = u, df = df, crit = cr, cells = ncell,
+              total = ncell * n, power = pw, determining = which.min(pw), v = rowSums(fam$C^2),
+              exact = exact, nu_p = nu_p)
+  if (!is.na(nu_p)) {
+    res$power_at_s <- family_power(n, fam, sigma, cr, df)    # power if sigma = s
+    ncp <- abs(fam$delta) / sigma * sqrt(n / res$v)
+    res$prob_below <- prob_power_below(cr, df, ncp, power, nu_p)
+  }
+  res
 }
 
 ## ---------------------------------------------------------------------------

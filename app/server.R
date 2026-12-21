@@ -23,7 +23,6 @@ function(input, output, session){
     updatePrettyRadioButtons(session, "sd_source", selected = t$sdp$source %||% "large")
     if (identical(t$sdp$source, "pilot")) {
       updateNumericInput(session, "n_pilot", value = t$sdp$n_pilot)
-      updateNumericInput(session, "sd_conf", value = t$sdp$conf)
     }
     updateNumericInput(session, "power", value = t$power)
     updateNumericInput(session, "sl", value = t$sl)
@@ -42,7 +41,6 @@ function(input, output, session){
       shinyjs::reset("sd")
       updatePrettyRadioButtons(session, "sd_source", selected = "large")
       updateNumericInput(session, "n_pilot", value = 10)
-      updateNumericInput(session, "sd_conf", value = 90)
       shinyjs::reset("power")
       shinyjs::reset("sl")
       shinyjs::reset("sexdiv")
@@ -124,12 +122,12 @@ function(input, output, session){
                             easyClose = TRUE, footer = modalButton("cancel")))
       return(list(samplesize = "", actPower = ""))
     }
-    sdp <- sd_planning(input$std, input$sd_source %||% "large", input$n_pilot, input$sd_conf)
+    sdp <- sd_planning(input$std, input$sd_source %||% "large", input$n_pilot)
     if (is.character(sdp)) {
       showModal(modalDialog(title = "Invalid standard deviation", sdp, easyClose = TRUE, footer = modalButton("cancel")))
       return(list(samplesize = "", actPower = ""))
     }
-    eff_size <- abs(input$diff/sdp$used)
+    eff_size <- abs(input$diff/sdp$s)
     sex <- isTRUE(input$sex)
     interaction <- sex && isTRUE(input$sex_int)
     runs <- as.numeric(input$number_runs)
@@ -138,7 +136,8 @@ function(input, output, session){
                     method = input$method, alpha = alpha,
                     m = as.numeric(input$number_outcomes), j = num.group.comp,
                     sex = sex, interaction = interaction, runs = runs,
-                    nmeans = u, v = if(effects) 4 else 2)
+                    nmeans = u, v = if(effects) 4 else 2,
+                    nu_p = if (sdp$source == "pilot") sdp$df else NA)
     if(is.null(res)){
       showModal(modalDialog(
         title = "No sample size found", 
@@ -150,7 +149,8 @@ function(input, output, session){
     }
     list(samplesize = res$n, actPower = paste0(format(round(res$actual_power*100, 2), nsmall = 2), " %"),
          n_unbalanced = res$n_unbalanced, df = res$df, sex = sex, interaction = interaction, runs = runs,
-         effects = effects, G = G, k = k, j = num.group.comp, method = input$method, sdp = sdp)
+         effects = effects, G = G, k = k, j = num.group.comp, method = input$method, sdp = sdp,
+         power_at_s = res$power_at_s, prob_below = res$prob_below)
   })
 
   observeEvent(input$start, {
@@ -169,9 +169,12 @@ function(input, output, session){
                         out$k * out$samplesize, " subjects.</p>")
     }
     if(out$samplesize != "" && identical(out$sdp$source, "pilot")){
-      details <- paste0(details, "<p> Standard deviation used: ", sd_shown(out$sdp), " (", out$sdp$conf,
-                        "% upper confidence bound of the SD of ", format(out$sdp$s), " from a pilot experiment with ",
-                        out$sdp$n_pilot, " animals).</p>")
+      details <- paste0(details, "<p> Power if the true SD equals ", format(out$sdp$s), ": ",
+                        format(round(out$power_at_s * 100, 2), nsmall = 2), " %</p>",
+                        "<p> Probability that the actual power is below ", isolate(input$power), "%: ",
+                        format(round(out$prob_below * 100, 1), nsmall = 1), " %</p>",
+                        "<p> (Expected power: averaged over the uncertainty of the SD from a pilot experiment with ",
+                        out$sdp$n_pilot, " animals, ", out$sdp$df, " degrees of freedom.)</p>")
     }
     if(out$samplesize != "" && (out$sex || out$runs > 1)){
       alloc <- c(if(out$sex) paste0(out$samplesize/2, " per sex"),
@@ -181,7 +184,7 @@ function(input, output, session){
                           paste0(" (Without the balancing constraint, ", out$n_unbalanced, " per group would suffice.)") else "",
                         "<br> Error degrees of freedom: ", out$df, "</p>")
     }
-    HTML(paste0("<div class='well'> <br> <p>The required sample size per group is: </p> <div id='valuetextstyle'>", out$samplesize,"</div> <br> <p> Actual power: ", out$actPower , "</p>", details, " <br> </div>" ))
+    HTML(paste0("<div class='well'> <br> <p>The required sample size per group is: </p> <div id='valuetextstyle'>", out$samplesize,"</div> <br> <p> ", if (identical(out$sdp$source, "pilot")) "Expected power: " else "Actual power: ", out$actPower , "</p>", details, " <br> </div>" ))
   })
 
   # label of the difference input depends on the type of comparison
@@ -193,7 +196,7 @@ function(input, output, session){
 
   output$eff_size <- renderUI({
     req(input$diff, input$std)
-    sd_info_html(sd_planning(input$std, input$sd_source %||% "large", input$n_pilot, input$sd_conf), input$diff)
+    sd_info_html(sd_planning(input$std, input$sd_source %||% "large", input$n_pilot), input$diff)
   })
   
   generated_text <- reactive({
@@ -205,7 +208,7 @@ function(input, output, session){
     if (identical(out$samplesize, "")) return(NULL)
     compute_statement(list(sl = as.numeric(isolate(input$sl)), m = as.numeric(isolate(input$number_outcomes)),
                            method = out$method, k = out$k, j = out$j, effects = out$effects, G = out$G,
-                           power = isolate(input$power), diff = isolate(input$diff), std = out$sdp$used, sdp = out$sdp,
+                           power = isolate(input$power), diff = isolate(input$diff), std = out$sdp$s, sdp = out$sdp, prob_below = out$prob_below,
                            name = name, unit = unit, n = out$samplesize, sex = out$sex,
                            interaction = out$interaction, runs = out$runs, df = out$df),
                       input$statement_style %||% 1)

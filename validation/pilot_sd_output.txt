@@ -1,53 +1,51 @@
-pilot n =  5, conf = 80%: factor s_U/s = 1.5576, simulated coverage P(s_U >= sigma) = 0.8004
-pilot n =  5, conf = 90%: factor s_U/s = 1.9393, simulated coverage P(s_U >= sigma) = 0.9002
-pilot n =  5, conf = 95%: factor s_U/s = 2.3724, simulated coverage P(s_U >= sigma) = 0.9506
-pilot n = 10, conf = 80%: factor s_U/s = 1.2934, simulated coverage P(s_U >= sigma) = 0.7995
-pilot n = 10, conf = 90%: factor s_U/s = 1.4694, simulated coverage P(s_U >= sigma) = 0.9010
-pilot n = 10, conf = 95%: factor s_U/s = 1.6452, simulated coverage P(s_U >= sigma) = 0.9489
-pilot n = 20, conf = 80%: factor s_U/s = 1.1770, simulated coverage P(s_U >= sigma) = 0.8001
-pilot n = 20, conf = 90%: factor s_U/s = 1.2770, simulated coverage P(s_U >= sigma) = 0.8999
-pilot n = 20, conf = 95%: factor s_U/s = 1.3704, simulated coverage P(s_U >= sigma) = 0.9501
-Example 4.2, SD source large n_pilot NA conf NA: SD used 15.0000, n = 10, power 82.16%
-Example 4.2, SD source pilot n_pilot 10 conf 90: SD used 22.0415, n = 20, power 81.11%
-Example 4.2, SD source pilot n_pilot 20 conf 90: SD used 19.1553, n = 15, power 80.08%
-Example 4.2, SD source pilot n_pilot 10 conf 80: SD used 19.4008, n = 16, power 81.96%
+1. Expected power: 100 quantile points vs. integrate()
+   largest absolute difference over 72 settings: 2.86e-04
 
-Style 1 :
- With 20 animals in each of the 3 groups (60 in total), each of the 3 pairwise comparisons between the 3 groups (Tukey's HSD correction), tested two-sided at a familywise significance level of 0.05, has at least 80% power to detect a mean difference of 23 mg in the primary outcome tumor weight, assuming a within-group standard deviation of 22.04 mg (effect size 1.043; 90% upper confidence bound for the standard deviation of 15 mg estimated in a pilot experiment with 10 animals). The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation. 
+2. Example 4.2 (Tukey, 3 groups, difference 23, SD 15)
+   SD from a large study: n = 10, power 82.16%
+   pilot  5 animals: n = 15, expected power 80.40% (n - 1: 78.54%; integrate: 80.39%), power at s 95.77%, P(power < 80%) = 0.3461 (simulated 0.3450)
+   pilot 10 animals: n = 12, expected power 81.41% (n - 1: 78.28%; integrate: 81.40%), power at s 89.69%, P(power < 80%) = 0.3636 (simulated 0.3639)
+   pilot 20 animals: n = 11, expected power 82.16% (n - 1: 78.18%; integrate: 82.15%), power at s 86.37%, P(power < 80%) = 0.3607 (simulated 0.3633)
+   pilot 50 animals: n = 10, expected power 80.52% (n - 1: 75.44%; integrate: 80.51%), power at s 82.16%, P(power < 80%) = 0.4296 (simulated 0.4326)
 
-Style 2 :
- Sample size: 20 animals in each of the 3 groups (60 in total).
+   Style 1 :
+ With 12 animals in each of the 3 groups (36 in total), each of the 3 pairwise comparisons between the 3 groups (Tukey's HSD correction), tested two-sided at a familywise significance level of 0.05, has an expected power of at least 80% to detect a mean difference of 23 mg in the primary outcome tumor weight, assuming a within-group standard deviation of 15 mg (effect size 1.533). The standard deviation was estimated in a pilot experiment with 10 animals; the expected power is the power averaged over the uncertainty of this estimate (9 degrees of freedom), and the probability that the actual power is below 80% is 36%. The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation. 
+
+   Style 2 :
+ Sample size: 12 animals in each of the 3 groups (36 in total).
 Comparisons: the 3 pairwise comparisons between the 3 groups (Tukey's HSD correction); two-sided, familywise significance level of 0.05.
-Power: at least 80% for each comparison to detect a mean difference of 23 mg in the primary outcome tumor weight (within-group standard deviation 22.04 mg, effect size 1.043; 90% upper confidence bound for the standard deviation of 15 mg estimated in a pilot experiment with 10 animals).
+Expected power: at least 80% for each comparison to detect a mean difference of 23 mg in the primary outcome tumor weight (within-group standard deviation 15 mg, effect size 1.533).
+Uncertainty of the standard deviation: estimated in a pilot experiment with 10 animals (9 degrees of freedom); power averaged over this uncertainty; probability that the actual power is below 80%: 36%.
 Calculated with the GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/). 
 
-Style 3 :
- 20 animals per group (3 groups, N = 60) provide <U+2265>80% power for each of the 3 pairwise comparisons (two-sided, familywise <U+03B1> = 0.05, Tukey's HSD correction) to detect a mean difference of 23 mg in the primary outcome tumor weight (within-group SD 22.04 mg, effect size 1.043; 90% upper bound of SD 15 mg from a pilot with n = 10). Calculated with GINGER2 (Institute of Clinical Biometrics, Medical University of Vienna; https://clinicalbiometrics.shinyapps.io/GINGER2/). 
+   Style 3 :
+ 12 animals per group (3 groups, N = 36) provide <U+2265>80% expected power for each of the 3 pairwise comparisons (two-sided, familywise <U+03B1> = 0.05, Tukey's HSD correction) to detect a mean difference of 23 mg in the primary outcome tumor weight (within-group SD 15 mg, effect size 1.533; SD from a pilot with n = 10, power averaged over its uncertainty, P(power < 80%) = 36%). Calculated with GINGER2 (Institute of Clinical Biometrics, Medical University of Vienna; https://clinicalbiometrics.shinyapps.io/GINGER2/). 
 
-Style 4 :
- The sample size was calculated with the GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/). With 20 animals in each of the 3 groups (60 in total), each of the 3 pairwise comparisons between the 3 groups (Tukey's HSD correction), tested two-sided at a familywise significance level of 0.05, had at least 80% power to detect a mean difference of 23 mg in the primary outcome tumor weight, assuming a within-group standard deviation of 22.04 mg (effect size 1.043; 90% upper confidence bound for the standard deviation of 15 mg estimated in a pilot experiment with 10 animals). 
+   Style 4 :
+ The sample size was calculated with the GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/). With 12 animals in each of the 3 groups (36 in total), each of the 3 pairwise comparisons between the 3 groups (Tukey's HSD correction), tested two-sided at a familywise significance level of 0.05, had an expected power of at least 80% to detect a mean difference of 23 mg in the primary outcome tumor weight, assuming a within-group standard deviation of 15 mg (effect size 1.533). The standard deviation had been estimated in a pilot experiment with 10 animals; the expected power was the power averaged over the uncertainty of this estimate (9 degrees of freedom), and the probability that the actual power was below 80% was 36%. 
 
-Invalid inputs:
-[1] "Please specify the number of animals in the pilot experiment (a whole number of at least 2)."
-[1] "Please specify a confidence level for the upper bound of the standard deviation of at least 50 and below 100 percent."
+   Invalid input: [1] "Please specify the number of animals in the pilot experiment (a whole number of at least 2)."
 
-Example 4.8, pilot of 12 animals, 90%: SD used 21.0648, n = 23, crit = 2.5238
+3. Design assistant
+   3 groups, all pairs, pilot 10 animals: n = 12 (Compute tab: 12), expected power 81.41%, P(power < 80%) = 0.3636 (Compute tab 0.3636)
+   Example 4.8: SD known n = 12; pilot 12 animals n = 14, lowest expected power 80.70%, lowest power at s 88.09%, P(any power < 80%) = 0.3841 (simulated 0.3811)
 
-Style 1 :
- A 2 <U+00D7> 3 factorial design (Treatment: vehicle, drug; Genotype: WT, KO1, KO2) with 23 animals in each of the 6 groups (138 in total) gives at least 80% power for each of 5 pre-specified comparisons of the primary outcome tumor weight, tested two-sided at a familywise significance level of 0.05 with the maximum-t method (multivariate t distribution): (1<U+2013>3) drug vs. vehicle within each level of Genotype (WT, KO1, KO2), with a smallest biologically relevant difference of 23 mg; (4<U+2013>5) the drug effect (drug minus vehicle) in KO1 and in KO2 vs. that in WT (Genotype), with a smallest biologically relevant difference of 30 mg. The calculation assumes analysis by a linear model with Treatment, Genotype and their interaction (132 error degrees of freedom) and a residual standard deviation of 21.06 mg within groups (90% upper confidence bound for the standard deviation of 15 mg estimated in a pilot experiment with 12 animals). The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation. 
+   Style 1 :
+ A 2 <U+00D7> 3 factorial design (Treatment: vehicle, drug; Genotype: WT, KO1, KO2) with 14 animals in each of the 6 groups (84 in total) gives an expected power of at least 80% for each of 5 pre-specified comparisons of the primary outcome tumor weight, tested two-sided at a familywise significance level of 0.05 with the maximum-t method (multivariate t distribution): (1<U+2013>3) drug vs. vehicle within each level of Genotype (WT, KO1, KO2), with a smallest biologically relevant difference of 23 mg; (4<U+2013>5) the drug effect (drug minus vehicle) in KO1 and in KO2 vs. that in WT (Genotype), with a smallest biologically relevant difference of 30 mg. The calculation assumes analysis by a linear model with Treatment, Genotype and their interaction (78 error degrees of freedom) and a residual standard deviation of 15 mg within groups. The standard deviation was estimated in a pilot experiment with 12 animals; the expected power is the power averaged over the uncertainty of this estimate (11 degrees of freedom), and the probability that the actual power is below 80% is 38%. The GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/), was used for sample size calculation. 
 
-Style 2 :
- With 23 animals in each of the 6 groups of a 2 <U+00D7> 3 factorial design (Treatment: vehicle, drug; Genotype: WT, KO1, KO2), 138 in total, each of the following 5 comparisons of the primary outcome tumor weight has at least 80% power (two-sided, familywise significance level of 0.05, maximum-t method based on the multivariate t distribution):
+   Style 2 :
+ With 14 animals in each of the 6 groups of a 2 <U+00D7> 3 factorial design (Treatment: vehicle, drug; Genotype: WT, KO1, KO2), 84 in total, each of the following 5 comparisons of the primary outcome tumor weight has an expected power of at least 80% (two-sided, familywise significance level of 0.05, maximum-t method based on the multivariate t distribution):
 (1<U+2013>3) drug vs. vehicle within each level of Genotype (WT, KO1, KO2); smallest biologically relevant difference 23 mg;
 (4<U+2013>5) the drug effect (drug minus vehicle) in KO1 and in KO2 vs. that in WT (Genotype); smallest biologically relevant difference 30 mg.
-Assumed analysis: Linear model with Treatment, Genotype and their interaction (132 error degrees of freedom); residual standard deviation within groups 21.06 mg (90% upper confidence bound for the standard deviation of 15 mg estimated in a pilot experiment with 12 animals).
+Assumed analysis: Linear model with Treatment, Genotype and their interaction (78 error degrees of freedom); residual standard deviation within groups 15 mg.
+Uncertainty of the standard deviation: estimated in a pilot experiment with 12 animals (11 degrees of freedom); power averaged over this uncertainty; probability that the actual power is below 80%: 38%.
 Calculated with the GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/). 
 
-Style 3 :
- 23 animals per group (2 <U+00D7> 3 factorial design Treatment [vehicle, drug] <U+00D7> Genotype [WT, KO1, KO2]; 6 groups, N = 138) provide <U+2265>80% power for each of 5 comparisons of the primary outcome tumor weight (two-sided, familywise <U+03B1> = 0.05, maximum-t method/multivariate t): drug vs. vehicle within each level of Genotype (WT, KO1, KO2) (smallest relevant difference <U+0394> = 23 mg) and the drug effect (drug minus vehicle) in KO1 and in KO2 vs. that in WT (Genotype) (<U+0394> = 30 mg), assuming a residual SD of 21.06 mg within groups (90% upper bound of SD 15 mg from a pilot with n = 12) in a linear model with Treatment, Genotype and their interaction (132 error df). Calculated with GINGER2 (Institute of Clinical Biometrics, Medical University of Vienna; https://clinicalbiometrics.shinyapps.io/GINGER2/). 
+   Style 3 :
+ 14 animals per group (2 <U+00D7> 3 factorial design Treatment [vehicle, drug] <U+00D7> Genotype [WT, KO1, KO2]; 6 groups, N = 84) provide <U+2265>80% expected power for each of 5 comparisons of the primary outcome tumor weight (two-sided, familywise <U+03B1> = 0.05, maximum-t method/multivariate t): drug vs. vehicle within each level of Genotype (WT, KO1, KO2) (smallest relevant difference <U+0394> = 23 mg) and the drug effect (drug minus vehicle) in KO1 and in KO2 vs. that in WT (Genotype) (<U+0394> = 30 mg), assuming a residual SD of 15 mg within groups in a linear model with Treatment, Genotype and their interaction (78 error df; SD from a pilot with n = 12, power averaged over its uncertainty, P(power < 80%) = 38%). Calculated with GINGER2 (Institute of Clinical Biometrics, Medical University of Vienna; https://clinicalbiometrics.shinyapps.io/GINGER2/). 
 
-Style 4 :
- The sample size was calculated with the GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/). The experiment had a 2 <U+00D7> 3 factorial design (Treatment: vehicle, drug; Genotype: WT, KO1, KO2) with 23 animals in each of the 6 groups (138 in total). This gave at least 80% power for each of 5 pre-specified comparisons of the primary outcome tumor weight, tested two-sided at a familywise significance level of 0.05 with the maximum-t method (multivariate t distribution): drug vs. vehicle within each level of Genotype (WT, KO1, KO2) (smallest biologically relevant difference 23 mg); the drug effect (drug minus vehicle) in KO1 and in KO2 vs. that in WT (Genotype) (smallest biologically relevant difference 30 mg). The calculation assumed analysis by a linear model with Treatment, Genotype and their interaction (132 error degrees of freedom) and a residual standard deviation of 21.06 mg within groups (90% upper confidence bound for the standard deviation of 15 mg estimated in a pilot experiment with 12 animals). 
+   Style 4 :
+ The sample size was calculated with the GINGER2 tool of the Institute of Clinical Biometrics, Medical University of Vienna (https://clinicalbiometrics.shinyapps.io/GINGER2/). The experiment had a 2 <U+00D7> 3 factorial design (Treatment: vehicle, drug; Genotype: WT, KO1, KO2) with 14 animals in each of the 6 groups (84 in total). This gave an expected power of at least 80% for each of 5 pre-specified comparisons of the primary outcome tumor weight, tested two-sided at a familywise significance level of 0.05 with the maximum-t method (multivariate t distribution): drug vs. vehicle within each level of Genotype (WT, KO1, KO2) (smallest biologically relevant difference 23 mg); the drug effect (drug minus vehicle) in KO1 and in KO2 vs. that in WT (Genotype) (smallest biologically relevant difference 30 mg). The calculation assumed analysis by a linear model with Treatment, Genotype and their interaction (78 error degrees of freedom) and a residual standard deviation of 15 mg within groups. The standard deviation had been estimated in a pilot experiment with 12 animals; the expected power was the power averaged over the uncertainty of this estimate (11 degrees of freedom), and the probability that the actual power was below 80% was 38%. 
 
-Notebook: SD used 21.0648, n = 23, crit = 2.5238, same statement: TRUE
-- **Planned sample size:** 23 per group (138 in total), for 80% power with a within-group standard deviation of 21.06 (90% upper confidence bound for the standard deviation of 15 mg estimated in a pilot experiment with 12 animals) 
+4. Notebook: n = 14 (app 14), P(power < 80%) = 0.3841 (app 0.3841), same statement: TRUE
+   Analysis notebook: - **Planned sample size:** 14 per group (84 in total), for 80% expected power with a within-group standard deviation of 15 mg (estimated in a pilot experiment with 12 animals; expected power, averaged over the uncertainty of this estimate) 
