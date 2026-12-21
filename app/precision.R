@@ -12,7 +12,7 @@ precisionUI <- function(id) {
         fluidRow(column(12, h4("Precision"),
           p("Sample size for descriptive or exploratory experiments, whose aim is to estimate the mean or the standard deviation of an outcome variable in each group with a desired precision. Describe the groups as combinations of factor levels (e.g. sex and genotype)."))),
         h5(tags$b("1. Factors")),
-        fluidRow(column(6, selectInput(ns("n_factors"), "Number of factors:", 1:4, selected = 2))),
+        fluidRow(column(6, selectInput(ns("n_factors"), "Number of factors:", 1:4, selected = 1))),
         uiOutput(ns("factor_inputs")),
         h5(tags$b("2. Design")),
         radioButtons(ns("design_type"), NULL,
@@ -35,7 +35,7 @@ precisionUI <- function(id) {
                          "Multiple of the within-group SD" = "sd",
                          "Percentage of an assumed mean" = "relative"), inline = FALSE),
           fluidRow(
-            column(6, numericInput(ns("hw_value"), "Target half-width:", 5, min = 0)),
+            column(6, numericInput(ns("hw_value"), "Target half-width (outcome units):", 5, min = 0)),
             column(6, conditionalPanel("input.hw_type == 'relative'", ns = ns,
                                        numericInput(ns("mu0"), "Assumed mean:", 50, min = 0)))
           ),
@@ -123,6 +123,19 @@ precisionServer <- function(id) {
       sdp <- sd_planning(input$std, input$sd_source %||% "large", input$n_pilot)
       if (is.character(sdp)) HTML(paste0("<p style='color:#a94442'>", sdp, "</p>")) else NULL
     })
+
+    ## label and value of the target half-width follow its type; the last value of each type is kept
+    hw_labels <- c(absolute = "Target half-width (outcome units):", sd = "Target half-width (SDs):",
+                   relative = "Target half-width (% of assumed mean):")
+    hw_memory <- reactiveValues(absolute = 5, sd = 1, relative = 20, current = "absolute")
+    observeEvent(input$hw_type, {
+      new <- input$hw_type; old <- hw_memory$current
+      if (identical(new, old)) return()
+      v <- input$hw_value
+      if (!is.null(v) && !is.na(v)) hw_memory[[old]] <- v
+      hw_memory$current <- new
+      updateNumericInput(session, "hw_value", label = hw_labels[[new]], value = hw_memory[[new]])
+    }, ignoreInit = TRUE)
 
     ## any change of the inputs invalidates the result
     observeEvent(list(parsed(), present(), input$target, input$conf, input$pooled_m, input$hw_type, input$hw_value,

@@ -27,6 +27,45 @@ if (length(missing)) {
          ". Please check the internet connection or install them in R with install.packages().")
 }
 
-options(GINGER2.local = TRUE)   # server.R: stop R when the browser tab is closed
-message("GINGER2 is starting. Close the browser tab to quit.")
-shiny::runApp(app_dir, port = httpuv::randomPort(), launch.browser = TRUE, quiet = TRUE)
+## ---------------------------------------------------------------------------
+## Open GINGER2 in an app window (Chrome or Edge without address bar and tabs,
+## maximized). Set app_window <- FALSE (or the environment variable
+## GINGER2_APP_WINDOW=false) to use the default browser instead.
+app_window <- TRUE && !identical(tolower(Sys.getenv("GINGER2_APP_WINDOW")), "false")
+
+find_app_browser <- function() {
+  sys <- Sys.info()[["sysname"]]
+  home <- path.expand("~")
+  cand <- if (sys == "Windows") {
+    pf <- Sys.getenv(c("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"))
+    c(file.path(pf, "Google", "Chrome", "Application", "chrome.exe"),
+      file.path(pf, "Microsoft", "Edge", "Application", "msedge.exe"))
+  } else if (sys == "Darwin") {
+    apps <- c("/Applications", file.path(home, "Applications"))
+    c(file.path(apps, "Google Chrome.app", "Contents", "MacOS", "Google Chrome"),
+      file.path(apps, "Microsoft Edge.app", "Contents", "MacOS", "Microsoft Edge"),
+      file.path(apps, "Chromium.app", "Contents", "MacOS", "Chromium"))
+  } else {
+    Sys.which(c("google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+                "microsoft-edge", "microsoft-edge-stable"))
+  }
+  cand <- cand[nzchar(cand) & file.exists(cand)]
+  if (length(cand)) cand[1] else NULL
+}
+
+open_app_window <- function(url) {
+  exe <- if (app_window) find_app_browser() else NULL   # system2() quotes the path itself
+  if (!is.null(exe)) {
+    ok <- tryCatch({
+      system2(exe, c(paste0("--app=", url), "--start-maximized", "--new-window"),
+              wait = FALSE, stdout = FALSE, stderr = FALSE)
+      TRUE
+    }, error = function(e) FALSE, warning = function(w) FALSE)
+    if (ok) return(invisible(TRUE))
+  }
+  utils::browseURL(url)   # fallback: default browser
+}
+
+options(GINGER2.local = TRUE)   # server.R: stop R when the window (browser tab) is closed
+message("GINGER2 is starting. Close the GINGER2 window to quit.")
+shiny::runApp(app_dir, port = httpuv::randomPort(), launch.browser = open_app_window, quiet = TRUE)

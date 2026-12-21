@@ -9,7 +9,7 @@ if not defined RSCRIPT for /d %%d in ("%ProgramFiles%\R\R-*") do set "RSCRIPT=%%
 if not defined RSCRIPT for /d %%d in ("%LOCALAPPDATA%\Programs\R\R-*") do set "RSCRIPT=%%d\bin\Rscript.exe"
 if not defined RSCRIPT goto noR
 if not exist "%RSCRIPT%" goto noR
-title GINGER2 (close the browser tab to quit)
+title GINGER2 (close the GINGER2 window to quit)
 "%RSCRIPT%" "%~dp0launch_GINGER2.R"
 if errorlevel 1 pause
 exit /b

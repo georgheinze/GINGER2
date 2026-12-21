@@ -73,7 +73,7 @@ Bonferroni or no multiplicity correction, for 1 to 5 outcome variables.
 Requirements: R (https://cran.r-project.org/). On the first start, the launcher installs the
 missing R packages (shiny, shinyjs, shinyWidgets, rclipboard, mvtnorm) into the user library;
 this needs an internet connection once. Keep the folders `app` and `launcher` side by side.
-GINGER2 opens in the default browser and R stops when the browser tab is closed.
+GINGER2 opens in an app window: a maximized Chrome or Edge window without address bar and tabs, so that it looks like a desktop program (Chrome is preferred; Edge is always available on Windows). If neither is installed, the default browser is used. R stops when the GINGER2 window is closed. To always use the default browser instead, set `app_window <- FALSE` in `launcher/launch_GINGER2.R` (or the environment variable `GINGER2_APP_WINDOW=false`).
 
 | System | Start directly | Create a desktop icon (once) |
 |---|---|---|
