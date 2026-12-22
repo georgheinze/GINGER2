@@ -310,3 +310,10 @@ a {
 @media (max-width: 1360px) { .navbar-fixed-top { letter-spacing: 3px; } }
 @media (max-width: 1200px) { .navbar-fixed-top { letter-spacing: 1.5px; } .navbar-nav > li > a { padding-left: 10px; padding-right: 10px; } }
 @media (max-width: 1020px) { .navbar-fixed-top { letter-spacing: 0.5px; font-size: 11px; } }
+
+/* examples: group headings (tab) and tab line below each example heading */
+.title-group h3 { margin-top: 35px; padding: 6px 12px; background: #e9eef5; border-left: 5px solid #1f3a5f; scroll-margin-top: 90px; }
+.group-intro { font-style: italic; }
+.example-tab { color: #1f3a5f; margin-top: -5px; }
+.toc-examples ol { margin-bottom: 8px; }
+.toc-examples p { margin: 6px 0 2px 0; }
