@@ -201,7 +201,7 @@ body > .container-fluid {
 	padding: 0;
 }
 
-.tab-pane[data-value='compute'], .tab-pane[data-value='design'], .tab-pane[data-value='precision']{
+.tab-pane[data-value='power'], .tab-pane[data-value='precision']{
 	padding: 15px;
 	padding-top: 100px;
 }
@@ -287,16 +287,26 @@ a {
 }
 
  .box {
-     width:90%;
+     width:80%;
      overflow: hidden;
      margin: 0 auto;
      position: relative;
      top: 20px;
      min-height: 400px;
  }
- .inner {float: left;height: 330px; width: 17%;margin: 1.5%; background-color: white;box-shadow: 5px 10px 30px #D3D3D3;}
+ .inner {float: left;height: 330px; width: 21%;margin: 2%; background-color: white;box-shadow: 5px 10px 30px #D3D3D3;}
 
 /* examples: table of contents and anchors below the fixed navigation bar */
 .example-anchor { scroll-margin-top: 90px; }
 .toc-examples { margin: 10px 0 25px 0; }
 .toc-examples li { margin: 3px 0; }
+
+/* subtabs of 'Power' (no additional offset below the menu bar) */
+.tab-pane[data-value='design'], .tab-pane[data-value='compute'] { padding: 0; padding-top: 5px; }
+#power_tabs { margin-left: 15px; margin-bottom: 5px; }
+#power_tabs > li > a { padding: 6px 14px; }
+
+/* narrower windows: less letter spacing in the menu bar, so that it stays on one line */
+@media (max-width: 1360px) { .navbar-fixed-top { letter-spacing: 3px; } }
+@media (max-width: 1200px) { .navbar-fixed-top { letter-spacing: 1.5px; } .navbar-nav > li > a { padding-left: 10px; padding-right: 10px; } }
+@media (max-width: 1020px) { .navbar-fixed-top { letter-spacing: 0.5px; font-size: 11px; } }

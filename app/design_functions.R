@@ -276,7 +276,7 @@ main_app_mapping <- function(fam, factors, present, method = "maxt", equal_delta
     keys <- unique(vapply(pairs, function(p) key(p[1], p[2]), ""))
     if (length(keys) != length(pairs)) return(NULL)
     if (L == 1) return(list(method = "None", j = 1))
-    if (method == "none") return(NULL)        # several uncorrected comparisons: not in the Compute tab
+    if (method == "none") return(NULL)        # several uncorrected comparisons: not in Classic GINGER
     if (method == "bonferroni") return(list(method = "Bonferroni", j = L))
     if (length(keys) == units * (units - 1) / 2) return(list(method = "Tukey", j = L))
     ctr <- star_center(pairs)

@@ -1,3 +1,3 @@
-technical <- tabPanel("Technical details", value="technical",
+technical <- tabPanel("Details", value="technical",
                         withMathJax(includeHTML("www/technical_details.html"))
 )

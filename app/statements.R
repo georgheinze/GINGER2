@@ -1,7 +1,7 @@
 ## null-default operator (base R >= 4.4 has it; defined here for older R versions)
 if (!exists("%||%", mode = "function")) `%||%` <- function(x, y) if (is.null(x)) y else x
 
-## GINGER2 - generated statements (Compute tab and design assistant)
+## GINGER2 - generated statements (Classic GINGER and design assistant)
 ##
 ## Four styles with the same information:
 ##   1 protocol, one paragraph (present tense)
@@ -103,7 +103,7 @@ st_sd_note <- function(sdp, power, prob, style = 1) {
 }
 
 ## --------------------------------------------------------------------------
-## Compute tab
+## Classic GINGER
 ## p: list(sl, m, method, k, j, effects, G, power, diff, std, name, unit, n,
 ##         sex, interaction, runs, df, sdp); std is the SD used for planning,
 ##         sdp (optional) the result of sd_planning()

@@ -1,4 +1,4 @@
-## inputs for the source of the standard deviation (Compute tab and design assistant)
+## inputs for the source of the standard deviation (Classic GINGER, design assistant, precision)
 sd_source_ui <- function(ns = shiny::NS(NULL),
                          help = "The sample size is chosen such that the expected power, i.e., the power averaged over the uncertainty of the SD estimate (chi-squared distribution with number of animals - 1 degrees of freedom), reaches the desired power.") {
   tagList(
@@ -26,7 +26,7 @@ sd_info_html <- function(sdp, diff = NULL, label = "Effect size") {
 ## GINGER2 design assistant: tab "Design assistant"
 ## Users describe a (full or incomplete) factorial design, collect the comparisons
 ## of interest in one family, and obtain the sample size per group (cell). If the
-## family corresponds to a setting of the Compute tab, the settings can be
+## family corresponds to a setting of Classic GINGER, the settings can be
 ## transferred there.
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
@@ -135,7 +135,7 @@ designUI <- function(id) {
 }
 
 ## ---------------------------------------------------------------------------
-## server; returns a reactiveVal with transfer requests for the Compute tab
+## server; returns a reactiveVal with transfer requests for Classic GINGER
 
 designServer <- function(id) {
   moduleServer(id, function(input, output, session) {
@@ -362,12 +362,12 @@ designServer <- function(id) {
     output$transfer_ui <- renderUI({
       r <- result(); if (is.null(r)) return(NULL)
       mp <- r$mapping
-      if (is.null(mp)) return(p(tags$em("This family of comparisons cannot be specified in the Compute tab; the result above is computed here.")))
+      if (is.null(mp)) return(p(tags$em("This family of comparisons cannot be specified in Classic GINGER; the result above is computed here.")))
       desc <- paste0(mp$method, if (mp$method == "Bonferroni") paste0(" (", mp$j, " comparisons)") else "",
                      if (mp$effects) paste0(", comparing treatment effects (", mp$factor, ") between ", mp$G, " strata") else
                        paste0(", ", mp$k, " groups"))
-      tagList(p(paste0("This family corresponds to the following setting of the Compute tab: ", desc, ".")),
-              actionButton(ns("transfer"), "Use these settings in the Compute tab"), br(), br())
+      tagList(p(paste0("This family corresponds to the following setting of Classic GINGER: ", desc, ".")),
+              actionButton(ns("transfer"), "Use these settings in Classic GINGER"), br(), br())
     })
     observeEvent(input$transfer, {
       r <- result(); req(r, r$mapping)

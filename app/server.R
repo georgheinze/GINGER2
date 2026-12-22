@@ -3,7 +3,12 @@ function(input, output, session){
   ## local use via the launcher: stop R when the browser tab is closed
   if (isTRUE(getOption("GINGER2.local", FALSE))) session$onSessionEnded(function() stopApp())
 
-  ## design assistant tab; settings can be transferred to the Compute tab
+  ## 'Power' contains the design assistant and Classic GINGER
+  go_power <- function(sub) {
+    updateNavbarPage(session, "navbar", "power")
+    updateTabsetPanel(session, "power_tabs", sub)
+  }
+  ## design assistant; settings can be transferred to Classic GINGER
   pending_j <- reactiveVal(NULL)
   da <- designServer("design")
   pr <- precisionServer("precision")
@@ -27,8 +32,8 @@ function(input, output, session){
     }
     updateNumericInput(session, "power", value = t$power)
     updateNumericInput(session, "sl", value = t$sl)
-    updateNavbarPage(session, "navbar", "compute")
-    showNotification("The settings of the design assistant were transferred. Click 'Calculate' to compute the sample size.", duration = 8)
+    go_power("compute")
+    showNotification("The settings of the design assistant were transferred to Classic GINGER. Click 'Calculate' to compute the sample size.", duration = 8)
   })
   observeEvent(input$num.group.comp, {
     if (!is.null(pending_j()) && identical(as.numeric(input$num.group.comp), as.numeric(pending_j()))) pending_j(NULL)
@@ -52,13 +57,9 @@ function(input, output, session){
       }
       )
   
-  observeEvent(input$link_compute, {
-      updateNavbarPage(session, "navbar", "compute")
-    })
+  observeEvent(input$link_power, go_power("design"))
   
-  observeEvent(input$link_design, {
-      updateNavbarPage(session, "navbar", "design")
-    })
+  observeEvent(input$link_design, go_power("design"))
 
   observeEvent(input$link_technical, {
       updateNavbarPage(session, "navbar", "technical")

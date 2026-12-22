@@ -12,7 +12,7 @@ precisionUI <- function(id) {
         fluidRow(column(12, h4("Precision"),
           p("Sample size for descriptive or exploratory experiments, whose aim is to estimate the mean or the standard deviation of an outcome variable in each group with a desired precision. Describe the groups as combinations of factor levels (e.g. sex and genotype)."))),
         h5(tags$b("1. Factors")),
-        fluidRow(column(6, selectInput(ns("n_factors"), "Number of factors:", 1:4, selected = 1))),
+        fluidRow(column(6, selectInput(ns("n_factors"), "Number of factors:", 1:4, selected = 2))),
         uiOutput(ns("factor_inputs")),
         h5(tags$b("2. Design")),
         radioButtons(ns("design_type"), NULL,

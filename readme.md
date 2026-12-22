@@ -38,11 +38,11 @@ Bonferroni or no multiplicity correction, for 1 to 5 outcome variables.
    factor (pairwise or vs reference, within levels of other factors or averaged over them),
    effects of a factor between levels of another factor (interaction contrasts), or two single
    groups, each with its own relevant difference. The analysis model is the cell-means model,
-   with sex and runs as in the Compute tab. The familywise error rate is controlled by the
+   with sex and runs as in Classic GINGER. The familywise error rate is controlled by the
    maximum-t method (mvtnorm; closed forms for Tukey/Dunnett structures) or by Bonferroni, or
    not at all ("None"). The sample size is the smallest n per group at which every comparison
    reaches the target power. The generated statement describes the analysis model in terms of
-   the factors. Families that the Compute tab supports can be transferred there. The Home tab
+   the factors. Families that Classic GINGER supports can be transferred there. The Home tab
    links to the assistant.
 8. **Analysis notebook.** After the calculation, the design assistant offers a Quarto notebook
    (.qmd) and a data template (CSV, one row per planned animal). The notebook reads the data (one
@@ -67,6 +67,13 @@ Bonferroni or no multiplicity correction, for 1 to 5 outcome variables.
 13. **Clipboard button.** The "Copy to Clipboard" buttons pass the icon as a named argument;
    with rclipboard >= 0.2 an unnamed icon was taken as the tooltip, which produced the message
    "tooltip must be a character string".
+
+## Structure of the app
+
+Tabs: Home; **Power** with the subtabs *Design assistant* (all designs, any family of
+comparisons) and *Classic GINGER* (the calculator of GINGER version 1, extended; kept for
+compatibility); **Precision** (descriptive experiments: precision of group means or
+standard deviations); Details; Examples.
 
 ## Running GINGER2 on your own computer (launcher)
 
@@ -94,14 +101,14 @@ navigation bar and as browser favicon (`app/www`).
 |---|---|
 | `app/` | Shiny app (`global.R`, `ui.R`, `server.R`, `files/`, `www/`) |
 | `app/power_functions.R` | Power, critical values, degrees of freedom and sample size search |
-| `app/design_functions.R` | Design assistant: groups, contrast templates, family critical values, sample size, mapping to the Compute tab |
+| `app/design_functions.R` | Design assistant: groups, contrast templates, family critical values, sample size, mapping to Classic GINGER |
 | `app/design_assistant.R` | Design assistant: tab UI and server module |
 | `app/qmd_export.R` | Design assistant: analysis notebook and sample size notebook (.qmd), data template (CSV) |
-| `app/statements.R` | Helpers for the generated statements (Compute tab and design assistant) |
-| `app/precision_functions.R` | Precision tab: sample size for estimating group means (confidence interval half-width; assurance or expected half-width; SD known or from a pilot) or standard deviations; statements |
-| `app/precision.R` | Precision tab: UI and server module |
-| `app/precision_export.R` | Precision tab: sample size notebook and analysis notebook |
-| `validation/check_precision.R` | Precision tab: simulation checks, Examples 12 and 13, notebooks (output in `precision_output.txt`) |
+| `app/statements.R` | Helpers for the generated statements (Classic GINGER and design assistant) |
+| `app/precision_functions.R` | tab Precision: sample size for estimating group means (confidence interval half-width; assurance or expected half-width; SD known or from a pilot) or standard deviations; statements |
+| `app/precision.R` | tab Precision: UI and server module |
+| `app/precision_export.R` | tab Precision: sample size notebook and analysis notebook |
+| `validation/check_precision.R` | tab Precision: simulation checks, Examples 12 and 13, notebooks (output in `precision_output.txt`) |
 | `launcher/` | Local start scripts, desktop shortcut creators and icons (see above) |
 | `validation/check_against_v1.R` | Compares closed-form power with the GINGER 1 simulated table (needs the v1 `simulated_data.csv`) and Dunnett critical values with `mvtnorm` |
 | `validation/simulate_covariates.R` | Monte Carlo check of the formulae with data containing sex and run effects |

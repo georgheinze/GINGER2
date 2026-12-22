@@ -1,4 +1,4 @@
-compute <- tabPanel("Compute", value="compute",
+compute <- tabPanel("Classic GINGER", value="compute",
          br(),
          sidebarLayout(
            input, 
