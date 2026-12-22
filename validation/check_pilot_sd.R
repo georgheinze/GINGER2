@@ -2,7 +2,21 @@
 ## (1) expected power with 100 quantile points vs. integrate(), (2) probability that the
 ## actual power is below the target vs. simulation, (3) Compute tab vs. design assistant,
 ## (4) statements, (5) reproducible sample size notebook. Needs mvtnorm and knitr.
-here <- normalizePath(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+## folder of this script: works with Rscript, source() and RStudio ("Source" button);
+## otherwise the working directory must be the validation folder
+here <- local({
+  f <- sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))
+  if (!length(f)) for (i in rev(seq_len(sys.nframe()))) {
+    of <- sys.frame(i)$ofile
+    if (!is.null(of)) { f <- of; break }
+  }
+  if (!length(f) && requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable())
+    f <- tryCatch(rstudioapi::getSourceEditorContext()$path, error = function(e) character(0))
+  d <- if (length(f) && nzchar(f[1])) dirname(normalizePath(f[1])) else getwd()
+  if (!file.exists(file.path(d, "..", "app", "power_functions.R")))
+    stop("Cannot find the GINGER2 app folder. Please set the working directory to the 'validation' folder, e.g. setwd(\"C:/.../GINGER2/validation\").")
+  normalizePath(d)
+})
 app <- file.path(here, "..", "app")
 suppressMessages({library(shiny); library(shinyWidgets)})
 for (f in c("power_functions.R", "statements.R", "design_functions.R", "design_assistant.R", "qmd_export.R")) source(file.path(app, f))

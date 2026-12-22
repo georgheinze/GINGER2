@@ -1,8 +1,22 @@
 ## Monte Carlo check of power for comparisons of treatment effects between strata
 ## (differences of differences). G strata x (treated, control) = k = 2G groups.
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+## folder of this script: works with Rscript, source() and RStudio ("Source" button);
+## otherwise the working directory must be the validation folder
+here <- local({
+  f <- sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))
+  if (!length(f)) for (i in rev(seq_len(sys.nframe()))) {
+    of <- sys.frame(i)$ofile
+    if (!is.null(of)) { f <- of; break }
+  }
+  if (!length(f) && requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable())
+    f <- tryCatch(rstudioapi::getSourceEditorContext()$path, error = function(e) character(0))
+  d <- if (length(f) && nzchar(f[1])) dirname(normalizePath(f[1])) else getwd()
+  if (!file.exists(file.path(d, "..", "app", "power_functions.R")))
+    stop("Cannot find the GINGER2 app folder. Please set the working directory to the 'validation' folder, e.g. setwd(\"C:/.../GINGER2/validation\").")
+  normalizePath(d)
+})
 source(file.path(here, "..", "app", "power_functions.R"))
-sim <- function(G, n, psi, method, j = 1, sex = FALSE, runs = 1, nsim = 20000, alpha = 0.05) {
+sim <- function(G, n, psi, method, j = 1, sex = FALSE, runs = 1, nsim = 100000, alpha = 0.05) {
   k <- 2 * G
   g <- factor(rep(1:k, each = n))                      # groups: 2s-1 = treated, 2s = control of stratum s
   sx <- factor(rep(rep(1:2, length.out = n), k))
@@ -41,5 +55,5 @@ for (s in list(list(3, 18, 23/15, "Tukey"), list(3, 17, 23/15, "Dunnett"), list(
   r <- do.call(sim, a)
   cat(sprintf("G=%d n=%2d %-10s sex=%-5s runs=%d df=%3d simulated=%.4f (MC se %.4f) formula=%.4f\n",
       a$G, a$n, a$method, isTRUE(a$sex), if (is.null(a$runs)) 1 else a$runs, r["df"], r["simulated"],
-      sqrt(r["simulated"] * (1 - r["simulated"]) / 20000), r["formula"]))
+      sqrt(r["simulated"] * (1 - r["simulated"]) / 100000), r["formula"]))
 }

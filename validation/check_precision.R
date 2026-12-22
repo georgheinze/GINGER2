@@ -2,7 +2,21 @@
 ## confidence intervals for group means (known SD and SD from a pilot experiment),
 ## (2) simulated probability that an SD estimate is within +/- r, (3) Examples 12 and 13,
 ## (4) sample size notebook and analysis notebook. Needs knitr and ggplot2.
-here <- normalizePath(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+## folder of this script: works with Rscript, source() and RStudio ("Source" button);
+## otherwise the working directory must be the validation folder
+here <- local({
+  f <- sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))
+  if (!length(f)) for (i in rev(seq_len(sys.nframe()))) {
+    of <- sys.frame(i)$ofile
+    if (!is.null(of)) { f <- of; break }
+  }
+  if (!length(f) && requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable())
+    f <- tryCatch(rstudioapi::getSourceEditorContext()$path, error = function(e) character(0))
+  d <- if (length(f) && nzchar(f[1])) dirname(normalizePath(f[1])) else getwd()
+  if (!file.exists(file.path(d, "..", "app", "power_functions.R")))
+    stop("Cannot find the GINGER2 app folder. Please set the working directory to the 'validation' folder, e.g. setwd(\"C:/.../GINGER2/validation\").")
+  normalizePath(d)
+})
 app <- file.path(here, "..", "app")
 suppressMessages({library(shiny); library(shinyWidgets)})
 for (f in c("power_functions.R", "statements.R", "design_functions.R", "design_assistant.R", "qmd_export.R",

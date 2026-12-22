@@ -116,7 +116,8 @@ navigation bar and as browser favicon (`app/www`).
 | `validation/check_samplesize_notebook.R` | Runs the generated sample size notebook and compares n, critical values and statements with the app, also after changing assumptions |
 | `validation/check_analysis_notebook.R` | Runs the generated analysis notebook on simulated data and compares estimates, df and critical values with direct computations |
 | `validation/simulate_design_assistant.R` | Monte Carlo check of the design assistant (familywise error and power, Example 8) |
-| `validation/examples.R` | Recomputes the examples of the help page |
+| `validation/examples.R` | Recomputes all 13 examples of the Examples tab and compares every stated number and quoted statement with the app's results |
+| `validation/run_all_validation.R`, `validation/run_validation.bat` | Run all validation scripts (Windows: double-click the .bat); see `validation/README.md` |
 
 The app needs the R packages shiny, shinyjs, shinyWidgets, rclipboard and mvtnorm. The packages plotly,
 dplyr and DescTools, and the simulation scripts of version 1, are no longer needed.

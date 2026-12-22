@@ -1,9 +1,28 @@
 ## Compare GINGER2 closed-form results with the GINGER v1 lookup table
 ## usage: Rscript check_against_v1.R <path to v1 simulated_data.csv>
+## In RStudio: set v1_file below (or leave it empty to choose the file in a dialog).
+v1_file <- ""
 args <- commandArgs(TRUE)
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+## folder of this script: works with Rscript, source() and RStudio ("Source" button);
+## otherwise the working directory must be the validation folder
+here <- local({
+  f <- sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))
+  if (!length(f)) for (i in rev(seq_len(sys.nframe()))) {
+    of <- sys.frame(i)$ofile
+    if (!is.null(of)) { f <- of; break }
+  }
+  if (!length(f) && requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable())
+    f <- tryCatch(rstudioapi::getSourceEditorContext()$path, error = function(e) character(0))
+  d <- if (length(f) && nzchar(f[1])) dirname(normalizePath(f[1])) else getwd()
+  if (!file.exists(file.path(d, "..", "app", "power_functions.R")))
+    stop("Cannot find the GINGER2 app folder. Please set the working directory to the 'validation' folder, e.g. setwd(\"C:/.../GINGER2/validation\").")
+  normalizePath(d)
+})
 source(file.path(here, "..", "app", "power_functions.R"))
-d <- read.csv(args[1], header = FALSE)
+if (length(args)) v1_file <- args[1]
+if (!nzchar(v1_file) && interactive()) v1_file <- file.choose()
+if (!nzchar(v1_file) || !file.exists(v1_file)) stop("Please give the path of simulated_data.csv of GINGER version 1.")
+d <- read.csv(v1_file, header = FALSE)
 names(d) <- c("k", "n", "alpha", "no", "method", "EffectSize", "estimation", "power")
 d <- d[d$power %in% c(50, 80, 90) & d$estimation != "approximation", ]
 set.seed(1); d <- d[sample(nrow(d), 300), ]

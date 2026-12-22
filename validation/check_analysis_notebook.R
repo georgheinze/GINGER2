@@ -2,7 +2,21 @@
 ## generated for Example 8 (with and without sex and runs), filled with simulated data
 ## and run; its contrast estimates, degrees of freedom and critical values are compared
 ## with direct computations and with the planning. Needs multcomp, ggplot2 and knitr.
-here <- normalizePath(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+## folder of this script: works with Rscript, source() and RStudio ("Source" button);
+## otherwise the working directory must be the validation folder
+here <- local({
+  f <- sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))
+  if (!length(f)) for (i in rev(seq_len(sys.nframe()))) {
+    of <- sys.frame(i)$ofile
+    if (!is.null(of)) { f <- of; break }
+  }
+  if (!length(f) && requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable())
+    f <- tryCatch(rstudioapi::getSourceEditorContext()$path, error = function(e) character(0))
+  d <- if (length(f) && nzchar(f[1])) dirname(normalizePath(f[1])) else getwd()
+  if (!file.exists(file.path(d, "..", "app", "power_functions.R")))
+    stop("Cannot find the GINGER2 app folder. Please set the working directory to the 'validation' folder, e.g. setwd(\"C:/.../GINGER2/validation\").")
+  normalizePath(d)
+})
 app <- file.path(here, "..", "app")
 `%||%` <- function(a, b) if (is.null(a)) b else a
 for (f in c("power_functions.R", "statements.R", "design_functions.R", "design_assistant.R", "qmd_export.R"))
@@ -14,7 +28,7 @@ run_case <- function(factors, present, qs, method, sex, inter, runs, sd, data_fu
   txt <- make_qmd(r, fam, qs, factors, present, list(sl = 0.05, std = sd, power = 80, m = 1, method = method),
                   "tumor weight", "mg", NULL)
   dir <- tempfile("notebook"); dir.create(dir)
-  writeLines(txt, file.path(dir, "analysis.Rmd"))
+  writeLines(enc2utf8(txt), file.path(dir, "analysis.Rmd"), useBytes = TRUE)   # UTF-8 also on Windows
   d <- make_data_template(factors, present, r$n, sex, runs, "tumor_weight"); d$tumor_weight <- data_fun(d)
   write.csv(d, file.path(dir, "tumor_weight_data.csv"), row.names = FALSE)
   knitr::purl(file.path(dir, "analysis.Rmd"), file.path(dir, "analysis.R"), quiet = TRUE)

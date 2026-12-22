@@ -1,8 +1,22 @@
 ## Monte Carlo check of the GINGER2 formulae when sex and replication run enter
 ## the analysis model. Data have strong sex and run effects; the residual SD is 1.
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+## folder of this script: works with Rscript, source() and RStudio ("Source" button);
+## otherwise the working directory must be the validation folder
+here <- local({
+  f <- sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))
+  if (!length(f)) for (i in rev(seq_len(sys.nframe()))) {
+    of <- sys.frame(i)$ofile
+    if (!is.null(of)) { f <- of; break }
+  }
+  if (!length(f) && requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable())
+    f <- tryCatch(rstudioapi::getSourceEditorContext()$path, error = function(e) character(0))
+  d <- if (length(f) && nzchar(f[1])) dirname(normalizePath(f[1])) else getwd()
+  if (!file.exists(file.path(d, "..", "app", "power_functions.R")))
+    stop("Cannot find the GINGER2 app folder. Please set the working directory to the 'validation' folder, e.g. setwd(\"C:/.../GINGER2/validation\").")
+  normalizePath(d)
+})
 source(file.path(here, "..", "app", "power_functions.R"))
-sim_power <- function(k, n, psi, method, sex, interaction, runs, nsim = 20000, alpha = 0.05) {
+sim_power <- function(k, n, psi, method, sex, interaction, runs, nsim = 100000, alpha = 0.05) {
   g <- factor(rep(1:k, each = n))
   sx <- factor(rep(rep(1:2, length.out = n), k))                    # balanced sex
   rn <- factor(rep(rep(1:runs, each = n / runs), k))                 # balanced runs
@@ -36,5 +50,5 @@ for (s in sc) {
   r <- do.call(sim_power, setNames(s, c("k","n","psi","method","sex","interaction","runs")))
   cat(sprintf("k=%d n=%2d %-7s sex=%-5s int=%-5s runs=%d  df=%3d  simulated=%.4f (MC se %.4f)  formula=%.4f\n",
       s[[1]], s[[2]], s[[4]], s[[5]], s[[6]], s[[7]], r["df"], r["simulated"],
-      sqrt(r["simulated"] * (1 - r["simulated"]) / 20000), r["formula"]))
+      sqrt(r["simulated"] * (1 - r["simulated"]) / 100000), r["formula"]))
 }
